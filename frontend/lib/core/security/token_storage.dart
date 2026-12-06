@@ -21,6 +21,7 @@ class TokenStorage {
   static const String _keyEncUserEmail = 'enc_dpapi_user_email';
   static const String _keyEncUserRole = 'enc_dpapi_user_role';
   static const String _keyEncIsDefault = 'enc_dpapi_user_is_default';
+  static const String _keyEncRefreshTokenPrefix = 'enc_dpapi_refresh_token_';
 
   // Legacy plaintext keys (for transparent first-run migration)
   static const String _legacyKeyToken = 'auth_jwt_token';
@@ -226,6 +227,14 @@ class TokenStorage {
     _cachedToken = null;
     final prefs = await SharedPreferences.getInstance();
 
+    final encUserId = prefs.getString(_keyEncUserId);
+    if (encUserId != null && encUserId.isNotEmpty) {
+      final userId = _decrypt(encUserId);
+      if (userId.isNotEmpty) {
+        await prefs.remove('$_keyEncRefreshTokenPrefix$userId');
+      }
+    }
+
     // Clear encrypted keys
     await prefs.remove(_keyEncToken);
     await prefs.remove(_keyEncUserId);
@@ -236,6 +245,30 @@ class TokenStorage {
 
     // Clear legacy keys if present
     await _deleteLegacyPlaintextKeys(prefs);
+  }
+
+  /// Saves a user's long-lived refresh token encrypted with DPAPI at rest.
+  static Future<void> saveRefreshToken(String userId, String refreshToken) async {
+    if (userId.isEmpty || refreshToken.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('$_keyEncRefreshTokenPrefix$userId', _encrypt(refreshToken));
+  }
+
+  /// Retrieves and decrypts a user's DPAPI-protected refresh token, or null if absent.
+  static Future<String?> getRefreshToken(String userId) async {
+    if (userId.isEmpty) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final enc = prefs.getString('$_keyEncRefreshTokenPrefix$userId');
+    if (enc == null || enc.isEmpty) return null;
+    final decrypted = _decrypt(enc);
+    return decrypted.isEmpty ? null : decrypted;
+  }
+
+  /// Removes a user's stored refresh token (e.g. on explicit logout or revocation).
+  static Future<void> clearRefreshToken(String userId) async {
+    if (userId.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('$_keyEncRefreshTokenPrefix$userId');
   }
 
   /// Test helper to reset in-memory cached token between unit tests.

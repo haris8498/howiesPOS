@@ -15,24 +15,24 @@ class ApiConfig {
   static const String onlineSocketUrl = 'http://213.199.57.65';
 
   /// The base URL for REST API endpoints.
-  /// Connected to Real Online Backend (Contabo VPS: http://213.199.57.65/api)
+  /// Connected to Real Online Backend (http://213.199.57.65/api)
   static String get baseUrl {
     if (_definedBaseUrl.isNotEmpty) {
       return _definedBaseUrl;
     }
-    // Real online VPS backend:
+    // Real online VPS backend (Active):
     return onlineBaseUrl;
     // Local offline backend (Commented):
     // return localBaseUrl;
   }
 
   /// The base URL for WebSocket / Socket.IO connections.
-  /// Connected to Real Online Backend (Contabo VPS: http://213.199.57.65)
+  /// Connected to Real Online Backend (http://213.199.57.65)
   static String get socketUrl {
     if (_definedSocketUrl.isNotEmpty) {
       return _definedSocketUrl;
     }
-    // Real online VPS backend:
+    // Real online VPS backend (Active):
     return onlineSocketUrl;
     // Local offline backend (Commented):
     // return localSocketUrl;

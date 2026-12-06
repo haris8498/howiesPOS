@@ -50,8 +50,11 @@ describe('AuthService', () => {
           provide: PrismaService,
           useValue: {
             staffUser: {
-              findUnique: jest.fn().mockImplementation(({ where: { username } }) => {
-                if (username && username.toLowerCase() === 'admin') {
+              findUnique: jest.fn().mockImplementation(({ where }) => {
+                if (where?.id === 'user-uuid-123') {
+                  return Promise.resolve(mockStaffUser);
+                }
+                if (where?.username && where.username.toLowerCase() === 'admin') {
                   return Promise.resolve(mockStaffUser);
                 }
                 return Promise.resolve(null);
@@ -71,7 +74,18 @@ describe('AuthService', () => {
         {
           provide: JwtService,
           useValue: {
-            sign: jest.fn().mockReturnValue('mock-jwt-token-xyz'),
+            sign: jest.fn().mockImplementation((payload: { tokenType?: string }) =>
+              payload?.tokenType === 'refresh' ? 'mock-refresh-token-xyz' : 'mock-jwt-token-xyz',
+            ),
+            verify: jest.fn().mockImplementation((token: string) => {
+              if (token === 'valid-refresh-token') {
+                return { sub: 'user-uuid-123', username: 'admin', role: 'manager', tokenType: 'refresh' };
+              }
+              if (token === 'access-token-not-refresh') {
+                return { sub: 'user-uuid-123', username: 'admin', role: 'manager' };
+              }
+              throw new Error('invalid token');
+            }),
           },
         },
       ],
@@ -92,9 +106,27 @@ describe('AuthService', () => {
 
     expect(result).toBeDefined();
     expect(result.accessToken).toBe('mock-jwt-token-xyz');
+    expect(result.refreshToken).toBe('mock-refresh-token-xyz');
     expect(result.user.id).toBe('user-uuid-123');
     expect(result.user.username).toBe('admin');
     expect(result.user.role).toBe('manager');
+  });
+
+  it('should refresh access and refresh tokens for a valid refresh token', async () => {
+    const result = await authService.refresh('valid-refresh-token');
+    expect(result.accessToken).toBe('mock-jwt-token-xyz');
+    expect(result.refreshToken).toBe('mock-refresh-token-xyz');
+    expect(result.user.id).toBe('user-uuid-123');
+  });
+
+  it('should reject non-refresh token passed to refresh()', async () => {
+    await expect(authService.refresh('access-token-not-refresh')).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
+
+  it('should reject invalid refresh token', async () => {
+    await expect(authService.refresh('bad-token')).rejects.toThrow(UnauthorizedException);
   });
 
   it('should throw UnauthorizedException for unknown username', async () => {

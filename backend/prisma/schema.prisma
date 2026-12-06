@@ -272,11 +272,15 @@ model Deal {
 // 12. DEAL COMPONENTS (Itemized Combo Products)
 // ----------------------------------------------------
 model DealComponent {
-  id        String @id @default(uuid()) @db.VarChar(36)
-  deal_id   String @map("deal_id") @db.VarChar(36)
-  item_name String @map("item_name") @db.VarChar(100)
-  category  String @db.VarChar(50)
-  quantity  String @default("1x") @db.VarChar(20)
+  id                  String  @id @default(uuid()) @db.VarChar(36)
+  deal_id             String  @map("deal_id") @db.VarChar(36)
+  item_name           String  @map("item_name") @db.VarChar(100)
+  category            String  @db.VarChar(50)
+  quantity            String  @default("1x") @db.VarChar(20)
+  menu_item_id        String? @map("menu_item_id") @db.VarChar(36)
+  selected_size       String? @map("selected_size") @db.VarChar(50)
+  selected_flavor     String? @map("selected_flavor") @db.VarChar(80)
+  allow_flavor_choice Boolean @default(true) @map("allow_flavor_choice")
 
   // Relationships
   deal      Deal   @relation(fields: [deal_id], references: [id], onDelete: Cascade)

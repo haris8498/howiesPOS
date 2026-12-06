@@ -98,21 +98,27 @@ public class RawSpoolerHelper {
     }
 
     const now = Date.now();
-    if (this.cachedPrintersData && now - this.cachedPrintersData.timestamp < 10000) {
+    if (this.cachedPrintersData && now - this.cachedPrintersData.timestamp < 3000) {
       return {
         printers: [...this.cachedPrintersData.printers],
         defaultPrinter: this.cachedPrintersData.defaultPrinter,
-        ports: [],
+        ports: [...this.cachedPrintersData.ports],
       };
     }
 
     const printers: string[] = [];
+    const seen = new Set<string>();
+    const ports: string[] = [];
 
-    // Query Printers via PowerShell
+    // Query Printers via PowerShell (Get-Printer + System.Drawing fallback)
     try {
-      const { stdout } = await execAsync(
-        'powershell -NoProfile -Command "Add-Type -AssemblyName System.Drawing; [System.Drawing.Printing.PrinterSettings]::InstalledPrinters"',
-      );
+      const psScript = `
+$ErrorActionPreference = 'SilentlyContinue';
+Get-Printer | Select-Object -ExpandProperty Name;
+Add-Type -AssemblyName System.Drawing;
+[System.Drawing.Printing.PrinterSettings]::InstalledPrinters;
+`.replace(/\n/g, ' ');
+      const { stdout } = await execAsync(`powershell -NoProfile -Command "${psScript}"`);
       const lines = stdout
         .split(/[\r\n]+/)
         .map((s) => s.trim())
@@ -125,8 +131,10 @@ public class RawSpoolerHelper {
           !lower.includes('onenote') &&
           !lower.includes('fax') &&
           !lower.includes('xps') &&
-          !lower.includes('root print queue')
+          !lower.includes('root print queue') &&
+          !seen.has(lower)
         ) {
+          seen.add(lower);
           printers.push(p);
         }
       }
@@ -134,8 +142,21 @@ public class RawSpoolerHelper {
       this.logger.warn(`Error getting Windows printers: ${e?.message ?? e}`);
     }
 
+    // Query USB / COM / LPT printer ports as fallback for driverless thermal printers
+    try {
+      const { stdout: portOut } = await execAsync(
+        `powershell -NoProfile -Command "Get-PrinterPort | Where-Object { $_.Name -match '^(USB|COM|LPT)' } | Select-Object -ExpandProperty Name"`,
+      );
+      for (const line of portOut.split(/[\r\n]+/)) {
+        const trimmed = line.trim();
+        if (trimmed && !ports.includes(trimmed)) {
+          ports.push(trimmed);
+        }
+      }
+    } catch (_) {}
+
     const defaultPrinter = printers.length > 0 ? printers[0] : '';
-    const result = { printers, defaultPrinter, ports: [] };
+    const result = { printers, defaultPrinter, ports };
 
     this.cachedPrintersData = { ...result, timestamp: now };
     return result;

@@ -20,6 +20,7 @@ import '../../shared/widgets/cashier_sidebar_footer.dart';
 import '../updater/open_order_guard_provider.dart';
 import '../../services/menu_flavor_registry.dart';
 import '../../shared/widgets/quick_flavor_selection_dialog.dart';
+import '../../shared/widgets/deal_flavor_selection_dialog.dart';
 
 class TakeawayScreen extends ConsumerStatefulWidget {
   const TakeawayScreen({super.key});
@@ -4322,6 +4323,7 @@ class _TakeawayMenuItem {
   final double price;
   final String imagePath;
   final Uint8List? imageBytes;
+  final List<Map<String, dynamic>> dealComponents;
 
   const _TakeawayMenuItem({
     this.id,
@@ -4330,6 +4332,7 @@ class _TakeawayMenuItem {
     required this.price,
     required this.imagePath,
     this.imageBytes,
+    this.dealComponents = const [],
   });
 
   _TakeawayMenuItem copyWith({
@@ -4598,6 +4601,11 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
             (it) => it.name.toLowerCase() == title.toLowerCase() || (deal['id'] != null && it.id == deal['id'].toString()),
           );
           if (!alreadyInList) {
+            final rawComps = (deal['components'] as List?)
+                    ?.whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList() ??
+                const <Map<String, dynamic>>[];
             loadedItems.add(_TakeawayMenuItem(
               id: deal['id']?.toString(),
               name: title,
@@ -4605,6 +4613,7 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
               price: p,
               imagePath: img,
               imageBytes: imgBytes,
+              dealComponents: rawComps,
             ));
           }
         }
@@ -4900,27 +4909,48 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
   }
 
   Future<void> _addItemToCart(_TakeawayMenuItem item) async {
-    final flavors = MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
     _TakeawayMenuItem effectiveItem = item;
 
-    if (flavors.isNotEmpty) {
-      final selectedFlavor = await QuickFlavorSelectionDialog.show(
+    if (item.dealComponents.isNotEmpty) {
+      final flavorSummary = await DealFlavorSelectionDialog.show(
         context,
-        itemName: item.name,
-        price: item.price,
-        flavors: flavors,
+        dealTitle: item.name,
+        dealPrice: item.price,
+        components: item.dealComponents,
       );
-      if (selectedFlavor == null) return; // User cancelled
+      if (flavorSummary == null) return; // User cancelled
+      if (flavorSummary.isNotEmpty) {
+        effectiveItem = _TakeawayMenuItem(
+          id: item.id,
+          name: '${item.name} ($flavorSummary)',
+          category: item.category,
+          price: item.price,
+          imagePath: item.imagePath,
+          imageBytes: item.imageBytes,
+          dealComponents: item.dealComponents,
+        );
+      }
+    } else {
+      final flavors = MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
+      if (flavors.isNotEmpty) {
+        final selectedFlavor = await QuickFlavorSelectionDialog.show(
+          context,
+          itemName: item.name,
+          price: item.price,
+          flavors: flavors,
+        );
+        if (selectedFlavor == null) return; // User cancelled
 
-      final formattedName = MenuFlavorRegistry.formatItemWithFlavor(item.name, selectedFlavor);
-      effectiveItem = _TakeawayMenuItem(
-        id: item.id,
-        name: formattedName,
-        category: item.category,
-        price: item.price,
-        imagePath: item.imagePath,
-        imageBytes: item.imageBytes,
-      );
+        final formattedName = MenuFlavorRegistry.formatItemWithFlavor(item.name, selectedFlavor);
+        effectiveItem = _TakeawayMenuItem(
+          id: item.id,
+          name: formattedName,
+          category: item.category,
+          price: item.price,
+          imagePath: item.imagePath,
+          imageBytes: item.imageBytes,
+        );
+      }
     }
 
     if (!mounted) return;

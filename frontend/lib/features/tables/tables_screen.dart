@@ -25,6 +25,7 @@ import '../../domain/models/order_model.dart';
 import '../updater/open_order_guard_provider.dart';
 import '../../services/menu_flavor_registry.dart';
 import '../../shared/widgets/quick_flavor_selection_dialog.dart';
+import '../../shared/widgets/deal_flavor_selection_dialog.dart';
 
 class TablesScreen extends ConsumerStatefulWidget {
   const TablesScreen({super.key});
@@ -714,10 +715,9 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
         final hasOpenOrder = t.status == TableStatus.occupied || (t.activeOrderId != null && t.currentBillAmount > 0);
         if (!hasOpenOrder) return false;
       }
-      // D-01: Auto-hide empty/closed overflow tables
+      // Overflow/double-table system disabled: always hide overflow sub-tables
       if (t.isOverflow) {
-        final hasActiveOrder = t.status == TableStatus.occupied || (t.activeOrderId != null && t.currentBillAmount > 0);
-        if (!hasActiveOrder) return false;
+        return false;
       }
 
       final matchesSection = () {
@@ -3158,6 +3158,7 @@ class _OrderMenuItem {
   final double price;
   final String imagePath;
   final Uint8List? imageBytes;
+  final List<Map<String, dynamic>> dealComponents;
 
   const _OrderMenuItem({
     this.id,
@@ -3166,6 +3167,7 @@ class _OrderMenuItem {
     required this.price,
     required this.imagePath,
     this.imageBytes,
+    this.dealComponents = const [],
   });
 
   _OrderMenuItem copyWith({
@@ -3453,6 +3455,11 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
             (it) => it.name.toLowerCase() == title.toLowerCase() || (deal['id'] != null && it.id == deal['id'].toString()),
           );
           if (!alreadyInList) {
+            final rawComps = (deal['components'] as List?)
+                    ?.whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList() ??
+                const <Map<String, dynamic>>[];
             loadedItems.add(_OrderMenuItem(
               id: deal['id']?.toString(),
               name: title,
@@ -3460,6 +3467,7 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
               price: p,
               imagePath: img,
               imageBytes: imgBytes,
+              dealComponents: rawComps,
             ));
           }
         }
@@ -3755,26 +3763,47 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
   }
 
   Future<void> _addItemToCart(_OrderMenuItem item) async {
-    final flavors = MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
     _OrderMenuItem effectiveItem = item;
 
-    if (flavors.isNotEmpty) {
-      final selectedFlavor = await QuickFlavorSelectionDialog.show(
+    if (item.dealComponents.isNotEmpty) {
+      final flavorSummary = await DealFlavorSelectionDialog.show(
         context,
-        itemName: item.name,
-        price: item.price,
-        flavors: flavors,
+        dealTitle: item.name,
+        dealPrice: item.price,
+        components: item.dealComponents,
       );
-      if (selectedFlavor == null) return; // User cancelled
+      if (flavorSummary == null) return; // User cancelled
+      if (flavorSummary.isNotEmpty) {
+        effectiveItem = _OrderMenuItem(
+          id: item.id,
+          name: '${item.name} ($flavorSummary)',
+          category: item.category,
+          price: item.price,
+          imagePath: item.imagePath,
+          imageBytes: item.imageBytes,
+          dealComponents: item.dealComponents,
+        );
+      }
+    } else {
+      final flavors = MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
+      if (flavors.isNotEmpty) {
+        final selectedFlavor = await QuickFlavorSelectionDialog.show(
+          context,
+          itemName: item.name,
+          price: item.price,
+          flavors: flavors,
+        );
+        if (selectedFlavor == null) return; // User cancelled
 
-      final formattedName = MenuFlavorRegistry.formatItemWithFlavor(item.name, selectedFlavor);
-      effectiveItem = _OrderMenuItem(
-        name: formattedName,
-        category: item.category,
-        price: item.price,
-        imagePath: item.imagePath,
-        imageBytes: item.imageBytes,
-      );
+        final formattedName = MenuFlavorRegistry.formatItemWithFlavor(item.name, selectedFlavor);
+        effectiveItem = _OrderMenuItem(
+          name: formattedName,
+          category: item.category,
+          price: item.price,
+          imagePath: item.imagePath,
+          imageBytes: item.imageBytes,
+        );
+      }
     }
 
     if (!mounted) return;

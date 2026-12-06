@@ -2,6 +2,7 @@ export interface JwtPayload {
   sub: string;
   username: string;
   role: string;
+  tokenType?: 'access' | 'refresh';
 }
 
 export interface AuthenticatedUser {
@@ -13,5 +14,6 @@ export interface AuthenticatedUser {
 
 export interface AuthLoginData {
   accessToken: string;
+  refreshToken?: string;
   user: AuthenticatedUser;
 }

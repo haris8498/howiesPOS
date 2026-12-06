@@ -77,6 +77,10 @@ export class DealsService {
             item_name: c.item_name,
             category: c.category,
             quantity: c.quantity ?? '1x',
+            menu_item_id: c.menu_item_id ?? null,
+            selected_size: c.selected_size ?? null,
+            selected_flavor: c.selected_flavor ?? null,
+            allow_flavor_choice: c.allow_flavor_choice ?? true,
           })),
         });
       }
@@ -155,6 +159,10 @@ export class DealsService {
               item_name: c.item_name,
               category: c.category,
               quantity: c.quantity ?? '1x',
+              menu_item_id: c.menu_item_id ?? null,
+              selected_size: c.selected_size ?? null,
+              selected_flavor: c.selected_flavor ?? null,
+              allow_flavor_choice: c.allow_flavor_choice ?? true,
             })),
           });
         }

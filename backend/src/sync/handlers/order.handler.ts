@@ -304,30 +304,8 @@ export class OrderHandler implements SyncEntityHandler, OnModuleInit {
       const v = (existingOrder as any).version ?? 1;
       const ts = this.toIsoString((existingOrder as any).updated_at || existingOrder.created_at);
 
-      // Check if existing order was assigned/reassigned to an overflow table
-      let duplicateReassigned: any = undefined;
-      const originalTableId = payload.table_id || payload.dine_in_detail?.table_id;
-      if (existingOrder.dine_in_detail?.table_id && tx.restaurantTable?.findUnique) {
-        try {
-          const assignedTable = await tx.restaurantTable.findUnique({
-            where: { id: existingOrder.dine_in_detail.table_id },
-          });
-          if (
-            assignedTable &&
-            (assignedTable.is_overflow ||
-              (originalTableId &&
-                assignedTable.id !== originalTableId &&
-                assignedTable.table_number !== originalTableId))
-          ) {
-            duplicateReassigned = {
-              orderId: existingOrder.id,
-              fromTableId: assignedTable.parent_table_id || originalTableId || assignedTable.id,
-              toTableId: assignedTable.id,
-              toLabel: assignedTable.table_number,
-            };
-          }
-        } catch (_) {}
-      }
+      // Overflow/double-table reassignment disabled: do not emit duplicateReassigned
+      const duplicateReassigned: any = undefined;
 
       return {
         operation_id: mutation.operation_id,
@@ -494,125 +472,11 @@ export class OrderHandler implements SyncEntityHandler, OnModuleInit {
         }
 
         if (activeHoldingOrder) {
-          this.logger.warn(
-            `[D-01] Table collision detected on Table ${lockedTable.table_number}: incoming order ${orderId} vs existing order ${activeHoldingOrder.id}`,
-          );
-
-          const incomingTime = this.getOrderSeatedTimestamp(payload, mutation);
-          const existingTime = this.getOrderSeatedTimestamp(
-            activeHoldingOrder,
-            null,
-            lockedTable.occupied_since,
-          );
-
-          // Deterministic winner: earlier seatedAt (fallback createdAt) keeps T; ties broken by smaller UUID
-          let incomingWins = false;
-          if (incomingTime < existingTime) {
-            incomingWins = true;
-          } else if (incomingTime > existingTime) {
-            incomingWins = false;
-          } else {
-            incomingWins = orderId.localeCompare(activeHoldingOrder.id) < 0;
-          }
-
+          // Overflow/double-table system disabled: keep incoming order on the target table without creating overflow sub-tables
           this.logger.log(
-            `[D-01] Seating priority resolution on Table ${lockedTable.table_number}: ` +
-              `incoming (${orderId}, time=${incomingTime}) vs existing (${activeHoldingOrder.id}, time=${existingTime}) => ` +
-              (incomingWins ? 'INCOMING WINS' : 'EXISTING WINS'),
+            `Table ${lockedTable.table_number} already had order ${activeHoldingOrder.id}; keeping incoming order ${orderId} on ${lockedTable.table_number} (overflow disabled)`,
           );
-
-          // Root parent table
-          let rootParent = lockedTable;
-          if (lockedTable.is_overflow && lockedTable.parent_table_id) {
-            const foundParent = await tx.restaurantTable.findUnique({
-              where: { id: lockedTable.parent_table_id },
-            });
-            if (foundParent) rootParent = foundParent;
-          }
-
-          if (!incomingWins) {
-            // Incoming order LOSES: reassign incoming order to an overflow table of rootParent
-            const overflowTable = await this.getOrCreateOverflowTable(tx, rootParent);
-            this.logger.log(
-              `[D-01] Reassigning loser incoming order ${orderId} to overflow table ${overflowTable.table_number} (${overflowTable.id})`,
-            );
-
-            createDto.table_id = overflowTable.id;
-            tableReassignedInfo = {
-              orderId,
-              fromTableId: rootParent.id,
-              toTableId: overflowTable.id,
-              toLabel: overflowTable.table_number,
-            };
-          } else {
-            // Incoming order WINS: reassign existing order to an overflow table!
-            const overflowTable = await this.getOrCreateOverflowTable(tx, rootParent);
-            this.logger.log(
-              `[D-01] Displacing existing order ${activeHoldingOrder.id} from Table ${rootParent.table_number} to overflow table ${overflowTable.table_number} (${overflowTable.id})`,
-            );
-
-            // Move existing order's dine-in detail to overflow table
-            await tx.dineInOrderDetail.updateMany({
-              where: { order_id: activeHoldingOrder.id },
-              data: { table_id: overflowTable.id },
-            });
-
-            // Update overflow table: occupied with activeHoldingOrder
-            await tx.restaurantTable.update({
-              where: { id: overflowTable.id },
-              data: {
-                status: 'occupied',
-                active_order_id: activeHoldingOrder.id,
-                current_bill_amount: activeHoldingOrder.grand_total,
-                occupied_since: activeHoldingOrder.created_at,
-                version: { increment: 1 },
-              },
-            });
-
-            // Record change log for overflow table and displaced order
-            await this.changeLogService.record(
-              tx,
-              'restaurant_table',
-              overflowTable.id,
-              'UPDATE',
-              (overflowTable.version || 1) + 1,
-              {
-                id: overflowTable.id,
-                table_number: overflowTable.table_number,
-                name: overflowTable.name,
-                status: 'occupied',
-                active_order_id: activeHoldingOrder.id,
-                parent_table_id: rootParent.id,
-                overflow_suffix: overflowTable.overflow_suffix,
-                is_overflow: true,
-              },
-              false,
-            );
-
-            await this.changeLogService.record(
-              tx,
-              'order',
-              activeHoldingOrder.id,
-              'UPDATE',
-              (activeHoldingOrder.version || 1) + 1,
-              {
-                id: activeHoldingOrder.id,
-                order_number: activeHoldingOrder.order_number,
-                table_id: overflowTable.id,
-                overflow_reassigned: true,
-              },
-              false,
-            );
-
-            // Incoming order keeps rootParent
-            createDto.table_id = rootParent.id;
-            tableReassignedInfo = {
-              orderId: activeHoldingOrder.id,
-              fromTableId: rootParent.id,
-              toTableId: overflowTable.id,
-              toLabel: overflowTable.table_number,
-            };
-          }
+          createDto.table_id = lockedTable.id;
         }
       }
     }

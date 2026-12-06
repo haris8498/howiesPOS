@@ -52,12 +52,6 @@ class CashierTopNavigationBar extends ConsumerWidget {
           route: '/sales/delivery',
           icon: Icons.two_wheeler_rounded,
         ),
-      if (can('daily_calculation', moduleName: 'Daily Calculation', defaultIfMissing: true))
-        _TopNavItem(
-          title: 'Daily Calculation',
-          route: '/sales/daily-calculation',
-          icon: Icons.calculate_rounded,
-        ),
       if (can('menu', moduleName: 'Menu Catalog', defaultIfMissing: true))
         _TopNavItem(
           title: 'Menu Catalog',
@@ -87,6 +81,12 @@ class CashierTopNavigationBar extends ConsumerWidget {
           title: 'Expenses',
           route: '/sales/expenses',
           icon: Icons.account_balance_wallet_rounded,
+        ),
+      if (can('daily_calculation', moduleName: 'Daily Calculation', defaultIfMissing: true))
+        _TopNavItem(
+          title: 'Daily Calculation',
+          route: '/sales/daily-calculation',
+          icon: Icons.calculate_rounded,
         ),
       if (can('reports', moduleName: 'Reports', defaultIfMissing: false))
         _TopNavItem(

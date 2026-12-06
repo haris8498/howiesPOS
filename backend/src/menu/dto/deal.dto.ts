@@ -27,6 +27,25 @@ export class CreateDealComponentDto {
   @IsOptional()
   @MaxLength(20)
   quantity?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(36)
+  menu_item_id?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  selected_size?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(80)
+  selected_flavor?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  allow_flavor_choice?: boolean;
 }
 
 export class CreateDealDto {

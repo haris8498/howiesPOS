@@ -36,8 +36,10 @@ class _PrinterSettingsDialogState extends State<PrinterSettingsDialog> {
     setState(() => _isLoading = true);
     try {
       final options = await ReceiptPrinterService.getAllPrinterOptions();
-      // Filter out any ports so only real physical/spooler printers are shown
-      final cleanPrinters = options.where((p) => !p.toLowerCase().startsWith('port:')).toList();
+      // Keep spooler printers first, followed by attached USB/COM/LPT port fallbacks
+      final spoolerPrinters = options.where((p) => !p.toLowerCase().startsWith('port:')).toList();
+      final portPrinters = options.where((p) => p.toLowerCase().startsWith('port:')).toList();
+      final cleanPrinters = [...spoolerPrinters, ...portPrinters];
 
       final savedPos = await ReceiptPrinterService.getSavedPrinterName();
       final savedKitchen = await ReceiptPrinterService.getKitchenPrinterName();
@@ -296,6 +298,12 @@ class _PrinterSettingsDialogState extends State<PrinterSettingsDialog> {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  onPressed: _isLoading ? null : _loadPrinters,
+                  icon: const Icon(Icons.refresh_rounded, color: Color(0xFF64748B), size: 20),
+                  splashRadius: 20,
+                  tooltip: 'Scan / Refresh Attached Printers',
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { AuthenticatedUser, AuthLoginData } from './interfaces/jwt-payload.interface';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -17,6 +18,17 @@ export class AuthController {
     return {
       success: true,
       message: 'Login successful',
+      data,
+    };
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Body() refreshDto: RefreshTokenDto): Promise<ApiResponse<AuthLoginData>> {
+    const data = await this.authService.refresh(refreshDto.refreshToken);
+    return {
+      success: true,
+      message: 'Token refreshed successfully',
       data,
     };
   }

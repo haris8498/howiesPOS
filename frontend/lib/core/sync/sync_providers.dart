@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/feature_flags.dart';
+import '../../data/auth_repository.dart';
 import '../database/app_database.dart';
 import '../../services/api/api_providers.dart';
 import '../../services/receipt_printer_service.dart';
@@ -47,6 +48,7 @@ final syncBackgroundWorkerProvider = Provider<SyncBackgroundWorker>((ref) {
     apiClient: apiClient,
     connectivityNotifier: connectivity,
     socketService: socketService,
+    onSilentTokenRefresh: () => ref.read(authProvider.notifier).trySilentOnlineUpgrade(),
   );
 
   // If feature flag is enabled, start background sync worker immediately

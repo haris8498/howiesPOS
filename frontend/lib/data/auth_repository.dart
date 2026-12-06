@@ -119,6 +119,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final IAuthRepository _fallbackRepository;
   final PermissionChecker _permissionChecker;
   final OfflineAuthService _offlineAuthService;
+  Future<bool>? _inFlightSilentUpgrade;
   final Ref? _ref;
   PermissionChecker get permissionChecker => _permissionChecker;
   OfflineAuthService get offlineAuthService => _offlineAuthService;
@@ -564,6 +565,50 @@ class AuthNotifier extends StateNotifier<AuthState> {
           errorMessage: 'Login failed: $e',
         );
       }
+      return false;
+    }
+  }
+
+  /// Silently upgrades an offline synthetic token or expired JWT to a fresh
+  /// backend JWT using the DPAPI-protected refresh token from the last online login.
+  Future<bool> trySilentOnlineUpgrade() {
+    final inFlight = _inFlightSilentUpgrade;
+    if (inFlight != null) return inFlight;
+
+    final future = _performSilentOnlineUpgrade().whenComplete(() {
+      _inFlightSilentUpgrade = null;
+    });
+    _inFlightSilentUpgrade = future;
+    return future;
+  }
+
+  Future<bool> _performSilentOnlineUpgrade() async {
+    String userId = '';
+    try {
+      final session = await TokenStorage.getUserSession();
+      userId = session?['userId']?.toString() ?? '';
+      if (userId.isEmpty && state.isAuthenticated) {
+        userId = state.currentUser.id;
+      }
+      if (userId.isEmpty) return false;
+
+      final refreshToken = await TokenStorage.getRefreshToken(userId);
+      if (refreshToken == null || refreshToken.isEmpty) return false;
+
+      final data = await _authApiService.refreshSession(refreshToken);
+      final newAccessToken = data['accessToken']?.toString() ?? '';
+      if (newAccessToken.isEmpty) return false;
+
+      RealtimeSocketService.instance.connect(explicitToken: newAccessToken);
+      _ref?.read(posProvider.notifier).refreshMenu(silent: true);
+      _ref?.read(roleRightsProvider.notifier).loadPermissions(force: true);
+      return true;
+    } on UnauthorizedException {
+      if (userId.isNotEmpty) {
+        await TokenStorage.clearRefreshToken(userId);
+      }
+      return false;
+    } catch (_) {
       return false;
     }
   }

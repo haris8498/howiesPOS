@@ -74,9 +74,62 @@ export class AuthService {
     };
 
     const accessToken = this.jwtService.sign(payload);
+    const refreshToken = this.jwtService.sign(
+      { ...payload, tokenType: 'refresh' as const },
+      { expiresIn: '30d' },
+    );
 
     return {
       accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        is_default: user.is_default,
+      },
+    };
+  }
+
+  async refresh(refreshToken: string): Promise<AuthLoginData> {
+    let decoded: JwtPayload;
+    try {
+      decoded = this.jwtService.verify<JwtPayload>(refreshToken);
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    if (decoded.tokenType !== 'refresh' || !decoded.sub) {
+      throw new UnauthorizedException('Invalid refresh token type');
+    }
+
+    const user = await this.prisma.staffUser.findUnique({
+      where: { id: decoded.sub },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User no longer exists');
+    }
+
+    if (user.is_active === false) {
+      throw new UnauthorizedException('This user account has been deactivated');
+    }
+
+    const payload: JwtPayload = {
+      sub: user.id,
+      username: user.username,
+      role: user.role,
+    };
+
+    const accessToken = this.jwtService.sign(payload);
+    const rotatedRefreshToken = this.jwtService.sign(
+      { ...payload, tokenType: 'refresh' as const },
+      { expiresIn: '30d' },
+    );
+
+    return {
+      accessToken,
+      refreshToken: rotatedRefreshToken,
       user: {
         id: user.id,
         username: user.username,

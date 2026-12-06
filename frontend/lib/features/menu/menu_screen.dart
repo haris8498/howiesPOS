@@ -12,6 +12,7 @@ import '../../data/role_rights_repository.dart';
 import '../../domain/models/menu_item.dart';
 import '../../domain/models/user_role.dart';
 import '../../services/api/api_providers.dart';
+import '../../services/menu_flavor_registry.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../shared/widgets/confirm_delete_dialog.dart';
 
@@ -42,18 +43,30 @@ class DealComponent {
   final String category;
   final String quantity;
   final IconData icon;
+  final String? menuItemId;
+  final String? selectedSize;
+  final String? selectedFlavor;
+  final bool allowFlavorChoice;
 
   const DealComponent({
     required this.name,
     required this.category,
     this.quantity = '1x',
     required this.icon,
+    this.menuItemId,
+    this.selectedSize,
+    this.selectedFlavor,
+    this.allowFlavorChoice = true,
   });
 
   Map<String, dynamic> toMap() => {
         'name': name,
         'category': category,
         'quantity': quantity,
+        if (menuItemId != null) 'menu_item_id': menuItemId,
+        if (selectedSize != null) 'selected_size': selectedSize,
+        if (selectedFlavor != null) 'selected_flavor': selectedFlavor,
+        'allow_flavor_choice': allowFlavorChoice,
       };
 }
 
@@ -478,6 +491,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   category: c['category']?.toString() ?? '',
                   quantity: c['quantity']?.toString() ?? '1x',
                   icon: Icons.fastfood_rounded,
+                  menuItemId: c['menu_item_id']?.toString(),
+                  selectedSize: c['selected_size']?.toString(),
+                  selectedFlavor: c['selected_flavor']?.toString(),
+                  allowFlavorChoice: c['allow_flavor_choice'] != false,
                 ));
               }
             }
@@ -3139,6 +3156,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         seenNames.add(name.toLowerCase());
         final priceVal = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
         allDishes.add({
+          'id': item['id']?.toString(),
           'name': name,
           'category': cat,
           'price': priceVal,
@@ -3157,6 +3175,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         if (name.isNotEmpty && !seenNames.contains(name.toLowerCase()) && cat.toLowerCase() != 'deals' && cat.toLowerCase() != 'exclusive deals') {
           seenNames.add(name.toLowerCase());
           allDishes.add({
+            'id': item.id,
             'name': name,
             'category': cat,
             'price': item.basePrice,
@@ -3517,6 +3536,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                                 'nameController': TextEditingController(text: dishName),
                                                 'quantity': '1x',
                                                 'icon': _getCategoryIcon(dishCat),
+                                                'menuItemId': dish['id']?.toString(),
+                                                'allowFlavorChoice': true,
                                               });
                                               setSelectorState(() {});
                                               setDealDialogState(() {});
@@ -3540,6 +3561,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                             'nameController': TextEditingController(text: dishName),
                                             'quantity': '1x',
                                             'icon': _getCategoryIcon(dishCat),
+                                            'menuItemId': dish['id']?.toString(),
+                                            'allowFlavorChoice': true,
                                           });
                                           setSelectorState(() {});
                                           setDealDialogState(() {});
@@ -3670,6 +3693,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   'category': it.category,
                   'nameController': TextEditingController(text: it.name),
                   'icon': it.icon,
+                  'menuItemId': it.menuItemId,
+                  'selectedSize': it.selectedSize,
+                  'selectedFlavor': it.selectedFlavor,
+                  'allowFlavorChoice': it.allowFlavorChoice,
                 })
             .toList()
         : [];
@@ -3987,15 +4014,72 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
-                                    child: TextField(
-                                      controller: compNameController,
-                                      style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontSize: 12.5),
-                                      decoration: const InputDecoration(
-                                        isDense: true,
-                                        contentPadding: EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                                        hintText: 'Item description (e.g. 1x Large Pizza)',
-                                        border: InputBorder.none,
-                                      ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        TextField(
+                                          controller: compNameController,
+                                          style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontSize: 12.5),
+                                          decoration: const InputDecoration(
+                                            isDense: true,
+                                            contentPadding: EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                                            hintText: 'Item description (e.g. 1x Large Pizza)',
+                                            border: InputBorder.none,
+                                          ),
+                                        ),
+                                        Builder(
+                                          builder: (ctx) {
+                                            final availableFlavors = MenuFlavorRegistry.getFlavorsForItem(
+                                              compNameController.text,
+                                              category: compCategory,
+                                            );
+                                            if (availableFlavors.isEmpty) return const SizedBox.shrink();
+                                            final allowChoice = comp['allowFlavorChoice'] != false;
+                                            final currentVal = allowChoice
+                                                ? '__ASK_POS__'
+                                                : (comp['selectedFlavor'] as String? ?? availableFlavors.first);
+                                            return Padding(
+                                              padding: const EdgeInsets.only(left: 8, top: 2),
+                                              child: DropdownButtonHideUnderline(
+                                                child: DropdownButton<String>(
+                                                  value: currentVal == '__ASK_POS__' || availableFlavors.contains(currentVal)
+                                                      ? currentVal
+                                                      : '__ASK_POS__',
+                                                  isDense: true,
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+                                                  ),
+                                                  items: [
+                                                    const DropdownMenuItem(
+                                                      value: '__ASK_POS__',
+                                                      child: Text('Flavor: Cashier Choice (Ask on POS)'),
+                                                    ),
+                                                    ...availableFlavors.map(
+                                                      (f) => DropdownMenuItem(
+                                                        value: f,
+                                                        child: Text('Fixed Flavor: $f'),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                  onChanged: (val) {
+                                                    setDialogState(() {
+                                                      if (val == null || val == '__ASK_POS__') {
+                                                        comp['allowFlavorChoice'] = true;
+                                                        comp['selectedFlavor'] = null;
+                                                      } else {
+                                                        comp['allowFlavorChoice'] = false;
+                                                        comp['selectedFlavor'] = val;
+                                                      }
+                                                    });
+                                                  },
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   IconButton(
@@ -4154,6 +4238,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                     name: nameC.text.trim().isEmpty ? cat : nameC.text.trim(),
                                     category: cat,
                                     icon: icon,
+                                    menuItemId: comp['menuItemId']?.toString(),
+                                    selectedSize: comp['selectedSize']?.toString(),
+                                    selectedFlavor: comp['selectedFlavor']?.toString(),
+                                    allowFlavorChoice: comp['allowFlavorChoice'] != false,
                                   );
                                 }).toList();
 
@@ -4217,6 +4305,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                     'item_name': c.name,
                                     'category': c.category,
                                     'quantity': c.quantity,
+                                    if (c.menuItemId != null) 'menu_item_id': c.menuItemId,
+                                    if (c.selectedSize != null) 'selected_size': c.selectedSize,
+                                    if (c.selectedFlavor != null) 'selected_flavor': c.selectedFlavor,
+                                    'allow_flavor_choice': c.allowFlavorChoice,
                                   }).toList(),
                                 };
 

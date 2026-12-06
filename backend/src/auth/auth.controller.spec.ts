@@ -7,6 +7,7 @@ describe('AuthController', () => {
 
   const mockLoginResult = {
     accessToken: 'mock-jwt-token-123',
+    refreshToken: 'mock-refresh-token-123',
     user: {
       id: 'usr-1',
       username: 'manager_howie',
@@ -24,6 +25,7 @@ describe('AuthController', () => {
           provide: AuthService,
           useValue: {
             login: jest.fn().mockResolvedValue(mockLoginResult),
+            refresh: jest.fn().mockResolvedValue(mockLoginResult),
           },
         },
       ],
@@ -46,6 +48,17 @@ describe('AuthController', () => {
     expect(response.message).toBe('Login successful');
     expect(response.data?.accessToken).toBe('mock-jwt-token-123');
     expect(response.data?.user.username).toBe('manager_howie');
+  });
+
+  it('POST /auth/refresh should return refreshed tokens', async () => {
+    const response = await controller.refresh({
+      refreshToken: 'mock-refresh-token-123',
+    });
+
+    expect(response.success).toBe(true);
+    expect(response.message).toBe('Token refreshed successfully');
+    expect(response.data?.accessToken).toBe('mock-jwt-token-123');
+    expect(response.data?.refreshToken).toBe('mock-refresh-token-123');
   });
 
   it('GET /auth/me should return authenticated user profile', async () => {

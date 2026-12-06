@@ -1460,7 +1460,7 @@ class ReceiptPrinterService {
   static Future<List<String>> getAllPrinterOptions() async {
     final Set<String> options = {};
 
-    // 1. Query Windows Desktop spooler if running natively (instant, <50ms)
+    // 1. Query Windows Desktop spooler & attached USB/COM/LPT ports if running natively
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
       try {
         final winPrinters = await NativeWin32Printer.getInstalledWindowsPrinters();
@@ -1472,6 +1472,12 @@ class ReceiptPrinterService {
               !lower.contains('xps') &&
               !lower.contains('root print queue')) {
             options.add(p);
+          }
+        }
+        final ports = await NativeWin32Printer.getAvailablePrinterPorts();
+        for (final port in ports) {
+          if (port.isNotEmpty) {
+            options.add('port:$port');
           }
         }
       } catch (e) {
@@ -1494,6 +1500,12 @@ class ReceiptPrinterService {
                 !lower.contains('xps') &&
                 !lower.contains('root print queue')) {
               options.add(p);
+            }
+          }
+          final portList = (decoded['data']['ports'] as List?)?.map((e) => e.toString()) ?? [];
+          for (final port in portList) {
+            if (port.isNotEmpty) {
+              options.add('port:$port');
             }
           }
         }
@@ -1710,10 +1722,12 @@ class ReceiptPrinterService {
           return success;
         }
 
-        // Case 2: One or both distinct printers configured
+        // Case 2: Strict separation — Kitchen KOT prints ONLY to Kitchen Printer when configured
+        // (falls back to POS Printer only if no separate Kitchen Printer is assigned or kitchenSameAsCustomer is true)
         final List<Future<_JobPrintResult>> printJobs = [];
         bool printingKitchen = false;
         bool printingPos = false;
+        final sameAsCustomer = await isKitchenSameAsCustomer();
 
         if (kitchenPrinter != null) {
           printingKitchen = true;
@@ -1736,7 +1750,7 @@ class ReceiptPrinterService {
           );
         }
 
-        if (posPrinter != null) {
+        if (posPrinter != null && (kitchenPrinter == null || sameAsCustomer)) {
           printingPos = true;
           final prebuiltPosBytes = hasCancelled
               ? ((await generateRasterEscPosBytes(receipt, posWidth, autoCut: posCut, openCashDrawer: false, isKitchenPrinter: false)) ??

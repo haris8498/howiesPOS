@@ -206,6 +206,7 @@ class SyncBackgroundWorker {
   final Duration zombieTimeout;
   final Random _random;
   final String? syncUrlOverride;
+  final Future<bool> Function()? onSilentTokenRefresh;
 
   DateTime? _lastPruneAt;
 
@@ -244,7 +245,8 @@ class SyncBackgroundWorker {
     this.zombieTimeout = const Duration(seconds: 60),
     Random? random,
     this.syncUrlOverride,
-  })  : deviceId = deviceId ?? DeviceIdentityService.currentDeviceId,
+    this.onSilentTokenRefresh,
+  }) : deviceId = deviceId ?? DeviceIdentityService.currentDeviceId,
         _random = random ?? Random();
 
 
@@ -606,12 +608,15 @@ class SyncBackgroundWorker {
 
     final currentToken = await TokenStorage.getToken();
     if (connectivityNotifier.isOnline && TokenStorage.isSyntheticToken(currentToken)) {
-      await _handleSyntheticTokenLoginRequired();
-      return PushBatchDrainResult(
-        pushedCount: 0,
-        success: false,
-        networkOrAuthError: true,
-      );
+      final upgraded = await _trySilentTokenRefresh();
+      if (!upgraded) {
+        await _handleSyntheticTokenLoginRequired();
+        return PushBatchDrainResult(
+          pushedCount: 0,
+          success: false,
+          networkOrAuthError: true,
+        );
+      }
     }
 
     _isPushing = true;
@@ -715,8 +720,25 @@ class SyncBackgroundWorker {
 
     // Handle HTTP 401 Unauthorized (Approved Deviation #3)
     if (response.statusCode == 401) {
-      await _handleAuthPaused(batch, 'HTTP 401 Unauthorized: token expired or invalid');
-      return false;
+      final refreshed = await _trySilentTokenRefresh();
+      if (refreshed) {
+        final retryHeaders = await _buildHeaders(extraHeaders: {
+          'X-Idempotency-Key': batchId,
+        });
+        try {
+          final client = httpClient ?? http.Client();
+          response = await client
+              .post(uri, headers: retryHeaders, body: requestBody)
+              .timeout(const Duration(seconds: 15));
+        } catch (e) {
+          await _handleNetworkFailure(batch, 'Network failure after token refresh: $e');
+          return false;
+        }
+      }
+      if (response.statusCode == 401) {
+        await _handleAuthPaused(batch, 'HTTP 401 Unauthorized: token expired or invalid');
+        return false;
+      }
     }
 
     // Handle 5xx / 4xx server network error
@@ -956,50 +978,8 @@ class SyncBackgroundWorker {
           final rKey = '$orderId:$toTableId';
           if (seenReassignmentKeys.contains(rKey)) continue;
           seenReassignmentKeys.add(rKey);
-          debugPrint('[SyncWorker] [D-01] Processing table reassignment: order $orderId from $fromTableId to $toTableId ($toLabel)');
-
-          // 1. Fetch parent table info
-          LocalRestaurantTable? parentTable;
-          if (fromTableId != null) {
-            parentTable = await (db.select(db.localRestaurantTables)..where((t) => t.id.equals(fromTableId))).getSingleOrNull();
-            // Clear previous table if occupied by this order
-            if (parentTable != null && parentTable.activeOrderId == orderId) {
-              await (db.update(db.localRestaurantTables)..where((t) => t.id.equals(fromTableId))).write(
-                const LocalRestaurantTablesCompanion(
-                  status: Value('available'),
-                  activeOrderId: Value(null),
-                ),
-              );
-            }
-          }
-
-          // 2. Upsert overflow table into Drift
-          final suffix = toLabel.contains('-') ? toLabel.split('-').last : null;
-          await db.catalogDao.upsertRestaurantTables([
-            LocalRestaurantTablesCompanion(
-              id: Value(toTableId),
-              zoneId: Value(parentTable?.zoneId),
-              tableNumber: Value(toLabel),
-              name: Value('Table $toLabel'),
-              capacity: Value(parentTable?.capacity ?? 4),
-              status: const Value('occupied'),
-              activeOrderId: Value(orderId),
-              isOverflow: const Value(true),
-              parentTableId: Value(fromTableId),
-              overflowSuffix: Value(suffix),
-              isDeleted: const Value(false),
-            ),
-          ]);
-
-          // 3. Emit notification for UI floor plan
-          final parentNum = parentTable?.tableNumber ?? (fromTableId ?? 'Table');
-          TableReassignmentEventBus.emit(TableReassignmentNotification(
-            orderId: orderId,
-            fromTableId: fromTableId ?? '',
-            toTableId: toTableId,
-            toLabel: toLabel,
-            message: 'Table $parentNum had two parties, one moved to $toLabel',
-          ));
+          // Overflow/double-table system disabled: skip creating local overflow tables or emitting reassignment banners
+          debugPrint('[SyncWorker] Overflow reassignment skipped (disabled): $orderId -> $toLabel');
         }
       }
 
@@ -1182,11 +1162,23 @@ class SyncBackgroundWorker {
     ));
   }
 
+  Future<bool> _trySilentTokenRefresh() async {
+    final cb = onSilentTokenRefresh;
+    if (cb == null) return false;
+    try {
+      return await cb();
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Checks if the worker is online while holding an offline synthetic token.
-  /// If so, immediately pauses sync and prompts for online staff login (§18).
+  /// Attempts silent refresh-token exchange before pausing sync (§18).
   Future<bool> checkSyntheticTokenAndPauseIfOnline() async {
     final token = await TokenStorage.getToken();
     if (connectivityNotifier.isOnline && TokenStorage.isSyntheticToken(token)) {
+      final upgraded = await _trySilentTokenRefresh();
+      if (upgraded) return false;
       await _handleSyntheticTokenLoginRequired();
       return true;
     }

@@ -389,17 +389,25 @@ export class ReportsService {
     for (const ord of orders) {
       const gTotal = Number(ord.grand_total || 0);
       if (ord.payments && ord.payments.length > 0) {
+        let orderCash = 0;
+        let orderCard = 0;
+        let orderOnline = 0;
         for (const p of ord.payments) {
           const amt = Number(p.amount || 0);
           const method = (p.payment_method || '').toLowerCase();
           if (method === 'cash') {
-            totalCashSales += amt;
+            orderCash += amt;
           } else if (method === 'card' || method === 'credit' || method === 'debit') {
-            totalCardSales += amt;
+            orderCard += amt;
           } else {
-            totalOnlineSales += amt;
+            orderOnline += amt;
           }
         }
+        // Cap per-order cash at remaining bill total so tendered notes or duplicate payment rows never inflate cash above grand_total
+        const remainingForCash = Math.max(0, gTotal - orderCard - orderOnline);
+        totalCashSales += Math.min(orderCash, remainingForCash);
+        totalCardSales += orderCard;
+        totalOnlineSales += orderOnline;
       } else if (ord.is_paid || (ord.payment_status && ord.payment_status.toUpperCase() === 'PAID')) {
         // Fallback for legacy paid orders with no itemized payment breakdown
         totalCashSales += gTotal;

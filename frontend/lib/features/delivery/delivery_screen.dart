@@ -3027,100 +3027,90 @@ class _CreateDeliveryOrderDialogState extends State<_CreateDeliveryOrderDialog> 
 
   String _selectedCategory = 'All';
 
-  final List<Map<String, dynamic>> _menuItems = [
-    // Deals
-    {'name': 'EXCLUSIVE DEALS (Pizza+Biryani+Panini+Shakes+Bottle)', 'price': 2499.0, 'cat': 'Deals', 'image': 'assets/images/image.jpg'},
-    {'name': 'Family Feast Combo Deal (2 Family Pizzas + 4 Broast + Loaded Fries + 1.5L Coke)', 'price': 3299.0, 'cat': 'Deals', 'image': 'assets/images/Special.png'},
-    {'name': 'Duo Craver Pack (2 Gourmet Burgers + Garlic Fries + 2 Drinks)', 'price': 1649.0, 'cat': 'Deals', 'image': 'assets/images/beef_burger_hero.jpg'},
-    {'name': 'Midnight Craving Deal (1 Large Pizza + Cheesy Panini + 2 Drinks)', 'price': 1999.0, 'cat': 'Deals', 'image': 'assets/images/Pizza.png'},
-    {'name': 'Student Saver Deal (1 Zinger Burger + Plain Fries + 1 Drink)', 'price': 749.0, 'cat': 'Deals', 'image': 'assets/images/chicken_burger_hero.jpg'},
+  final List<Map<String, dynamic>> _menuItems = [];
 
-    // Pizzas
-    {'name': "Classic Pizza's (Small)", 'price': 849.0, 'cat': 'Pizza', 'image': 'assets/images/Fajita.png'},
-    {'name': "Classic Pizza's (Medium)", 'price': 1449.0, 'cat': 'Pizza', 'image': 'assets/images/Fajita.png'},
-    {'name': "Classic Pizza's (Large)", 'price': 1749.0, 'cat': 'Pizza', 'image': 'assets/images/Fajita.png'},
-    {'name': "Classic Pizza's (Family)", 'price': 2349.0, 'cat': 'Pizza', 'image': 'assets/images/Fajita.png'},
-    {'name': "Modren Pizza's (Small)", 'price': 849.0, 'cat': 'Pizza', 'image': 'assets/images/Modern.png'},
-    {'name': "Modren Pizza's (Medium)", 'price': 1549.0, 'cat': 'Pizza', 'image': 'assets/images/Modern.png'},
-    {'name': "Modren Pizza's (Large)", 'price': 1999.0, 'cat': 'Pizza', 'image': 'assets/images/Modern.png'},
-    {'name': "Modren Pizza's (Family)", 'price': 2499.0, 'cat': 'Pizza', 'image': 'assets/images/Modern.png'},
-    {'name': "Special Pizza's (Medium)", 'price': 1699.0, 'cat': 'Pizza', 'image': 'assets/images/Special.png'},
-    {'name': "Special Pizza's (Large)", 'price': 2199.0, 'cat': 'Pizza', 'image': 'assets/images/Special.png'},
-    {'name': "Special Pizza's (Family)", 'price': 2999.0, 'cat': 'Pizza', 'image': 'assets/images/Special.png'},
-
-    // Steaks
-    {'name': 'Tarragon Chicken Steak', 'price': 1499.0, 'cat': 'Steak', 'image': 'assets/images/chicken_steak.png'},
-    {'name': 'Mushroom Chicken Steak', 'price': 1499.0, 'cat': 'Steak', 'image': 'assets/images/chicken_steak.png'},
-    {'name': 'Twin Chicken Steak', 'price': 1599.0, 'cat': 'Steak', 'image': 'assets/images/chicken_steak.png'},
-    {'name': 'Smoked BBQ Chicken Steak', 'price': 1499.0, 'cat': 'Steak', 'image': 'assets/images/chicken_steak.png'},
-    {'name': 'Hot Shot Jalapeno Steak', 'price': 1499.0, 'cat': 'Steak', 'image': 'assets/images/chicken_steak.png'},
-
-    // Burgers
-    {'name': 'Beef Cheese Stuff Burger', 'price': 1349.0, 'cat': 'Burger', 'image': 'assets/images/beef_burger_hero.jpg'},
-    {'name': 'Hungry Stacker Beef Burger', 'price': 1349.0, 'cat': 'Burger', 'image': 'assets/images/beef_burger_hero.jpg'},
-    {'name': 'The Smashroom Beef Burger', 'price': 1099.0, 'cat': 'Burger', 'image': 'assets/images/beef_burger_hero.jpg'},
-    {'name': 'Hungry Special Chicken Burger', 'price': 899.0, 'cat': 'Burger', 'image': 'assets/images/chicken_burger_hero.jpg'},
-    {'name': 'Crispy BBQ Chicken Burger', 'price': 999.0, 'cat': 'Burger', 'image': 'assets/images/chicken_burger_hero.jpg'},
-    {'name': 'Zinger Burger', 'price': 499.0, 'cat': 'Burger', 'image': 'assets/images/chicken_burger_hero.jpg'},
-    {'name': 'Student Burger', 'price': 450.0, 'cat': 'Burger', 'image': 'assets/images/chicken_burger_hero.jpg'},
-
-    // Broast
-    {'name': 'Half Dajjaj Broast (with Fries)', 'price': 1250.0, 'cat': 'Broast', 'image': 'assets/images/broast_hero.jpg'},
-    {'name': 'Family Dajjaj Broast (with Fries)', 'price': 2400.0, 'cat': 'Broast', 'image': 'assets/images/broast_hero.jpg'},
-
-    // Pasta
-    {'name': 'Chicken Alfredo Pasta', 'price': 999.0, 'cat': 'Pasta', 'image': 'assets/images/pasta_hero.jpg'},
-    {'name': 'Penne Arrabiata Pasta', 'price': 999.0, 'cat': 'Pasta', 'image': 'assets/images/penne.png'},
-    {'name': 'Hungry Parmesan Pasta', 'price': 1099.0, 'cat': 'Pasta', 'image': 'assets/images/Permission.png'},
-
-    // Panini
-    {'name': 'Cheesy Panini Sandwich', 'price': 1099.0, 'cat': 'Panini', 'image': 'assets/images/panini_hero.jpg'},
-    {'name': 'Hungry Club Panini', 'price': 849.0, 'cat': 'Panini', 'image': 'assets/images/panini_hero.jpg'},
-    {'name': 'Special BBQ Panini', 'price': 849.0, 'cat': 'Panini', 'image': 'assets/images/panini_hero.jpg'},
-
-    // Appetizer
-    {'name': 'Nuggets (with Fries) - 6pcs', 'price': 399.0, 'cat': 'Appetizer', 'image': 'assets/images/Nuggets.png'},
-    {'name': 'Crispy Wings - 6pcs', 'price': 399.0, 'cat': 'Appetizer', 'image': 'assets/images/Wings.png'},
-    {'name': 'Peri-Peri Wings (6pcs)', 'price': 499.0, 'cat': 'Appetizer', 'image': 'assets/images/peri.png'},
-    {'name': 'Honey BBQ Wings (6pcs)', 'price': 499.0, 'cat': 'Appetizer', 'image': 'assets/images/Honey.png'},
-
-    // Fries
-    {'name': 'Hungry Loaded Fries', 'price': 749.0, 'cat': 'Fries', 'image': 'assets/images/Loaded.png'},
-    {'name': 'Honey Mustard Fries', 'price': 449.0, 'cat': 'Fries', 'image': 'assets/images/Mustard.png'},
-
-    // Drinks
-    {'name': 'Fresh Lime Soft Drink', 'price': 250.0, 'cat': 'Drinks', 'image': 'assets/images/FreshLime.png'},
-    {'name': 'NR Coke', 'price': 100.0, 'cat': 'Drinks', 'image': 'assets/images/Coke.png'},
-    {'name': 'Coke Tin Pack', 'price': 160.0, 'cat': 'Drinks', 'image': 'assets/images/CokeTin.png'},
-    {'name': 'Mineral Water', 'price': 80.0, 'cat': 'Drinks', 'image': 'assets/images/Mineral.png'},
-
-    // Desserts
-    {'name': 'Kulfa Ice Cream (Single)', 'price': 199.0, 'cat': 'Dessert', 'image': 'assets/images/ice_cream_hero.jpg'},
-    {'name': 'Kulfa Ice Cream (Double)', 'price': 399.0, 'cat': 'Dessert', 'image': 'assets/images/ice_cream_hero.jpg'},
-    {'name': 'Pina Colada Mocktail', 'price': 650.0, 'cat': 'Dessert', 'image': 'assets/images/pina.png'},
-    {'name': 'Blueberry Mojito', 'price': 450.0, 'cat': 'Dessert', 'image': 'assets/images/blueBerry.png'},
-    {'name': 'Chocolate Ice Shake', 'price': 590.0, 'cat': 'Dessert', 'image': 'assets/images/ChocolateI.png'},
-  ];
-
-  List<String> _categories = [
-    'All',
-    'Deals',
-    'Pizza',
-    'Steak',
-    'Burger',
-    'Broast',
-    'Pasta',
-    'Panini',
-    'Appetizer',
-    'Fries',
-    'Drinks',
-    'Dessert'
-  ];
+  List<String> _categories = ['All'];
   bool _isLoadingMenu = false;
 
   Future<void> _loadMenuFromDatabase() async {
     setState(() => _isLoadingMenu = true);
     try {
+      // Local-First: render local SQLite menu immediately if cached (<5ms)
+      if (FeatureFlags.offlineFirstEnabled) {
+        try {
+          final db = widget.ref.read(appDatabaseProvider);
+          final localCats = await db.catalogDao.getAllCategories();
+          final localItems = await db.catalogDao.getAllMenuItems();
+          final localDeals = await db.catalogDao.getAllDeals();
+          final localSizes = await db.catalogDao.getAllMenuItemSizes();
+          final localOptions = await db.catalogDao.getAllMenuItemOptions();
+
+          if (localItems.isNotEmpty || localDeals.isNotEmpty) {
+            final localLoadedItems = <Map<String, dynamic>>[];
+            final localLoadedCats = <String>{'All'};
+            if (localDeals.isNotEmpty) {
+              localLoadedCats.add('Deals');
+              for (final d in localDeals) {
+                localLoadedItems.add({
+                  'id': d.id,
+                  'name': d.name,
+                  'cat': 'Deals',
+                  'price': d.dealPrice,
+                  'image': d.imagePath.isNotEmpty ? d.imagePath : 'assets/images/image.jpg',
+                });
+              }
+            }
+            for (final c in localCats) {
+              if (c.name.trim().isNotEmpty) localLoadedCats.add(c.name.trim());
+            }
+            for (final i in localItems) {
+              final matchedCat = localCats.cast<dynamic>().firstWhere(
+                (c) => c.id == i.categoryId || c.name.toLowerCase() == i.categoryId.toLowerCase(),
+                orElse: () => null,
+              );
+              final catName = matchedCat != null ? matchedCat.name : i.categoryId;
+              if (catName.trim().isNotEmpty) localLoadedCats.add(catName.trim());
+              final itemFlavors = localOptions
+                  .where((o) => o.menuItemId == i.id && o.optionName.isNotEmpty)
+                  .map((o) => o.optionName)
+                  .toList();
+              final itemSizes = localSizes.where((s) => s.menuItemId == i.id).toList();
+              if (itemSizes.isNotEmpty) {
+                for (final s in itemSizes) {
+                  final sPrice = (i.basePrice * s.priceMultiplier).roundToDouble();
+                  localLoadedItems.add({
+                    'id': i.id,
+                    'name': '${i.name} (${s.sizeName})',
+                    'cat': catName,
+                    'price': sPrice,
+                    'image': i.imageUrl,
+                    'flavors': itemFlavors,
+                  });
+                }
+              } else {
+                localLoadedItems.add({
+                  'id': i.id,
+                  'name': i.name,
+                  'cat': catName,
+                  'price': i.basePrice,
+                  'image': i.imageUrl,
+                  'flavors': itemFlavors,
+                });
+              }
+            }
+            if (mounted && localLoadedItems.isNotEmpty) {
+              setState(() {
+                _menuItems
+                  ..clear()
+                  ..addAll(localLoadedItems);
+                if (localLoadedCats.length > 1) _categories = localLoadedCats.toList();
+                _isLoadingMenu = false;
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
       List<dynamic> dbCategories = [];
       List<dynamic> dbItems = [];
       List<dynamic> dbDeals = [];
@@ -3130,12 +3120,16 @@ class _CreateDeliveryOrderDialogState extends State<_CreateDeliveryOrderDialog> 
         final results = await Future.wait([
           menuApi.listCategories(),
           menuApi.listItems(),
-          menuApi.listDeals(),
+          menuApi.listDeals().catchError((_) => <Map<String, dynamic>>[]),
         ]);
         dbCategories = results[0];
         dbItems = results[1];
         dbDeals = results[2];
       } catch (err) {
+        if (_menuItems.isNotEmpty) {
+          if (mounted) setState(() => _isLoadingMenu = false);
+          return;
+        }
         if (FeatureFlags.offlineFirstEnabled) {
           final db = widget.ref.read(appDatabaseProvider);
           final localCats = await db.catalogDao.getAllCategories();
@@ -3204,10 +3198,18 @@ class _CreateDeliveryOrderDialogState extends State<_CreateDeliveryOrderDialog> 
       }
 
       // 3. Add Items from Database
+      final sizedItemNames = dbItems
+          .where((it) => it['sizes'] is List && (it['sizes'] as List).isNotEmpty)
+          .map((it) => (it['name']?.toString().trim() ?? '').toLowerCase())
+          .where((n) => n.isNotEmpty)
+          .toSet();
+
       for (final item in dbItems) {
         final itemId = item['id']?.toString();
         final itemName = item['name']?.toString().trim() ?? '';
         if (itemName.isEmpty) continue;
+        final hasSizes = item['sizes'] is List && (item['sizes'] as List).isNotEmpty;
+        if (!hasSizes && sizedItemNames.contains(itemName.toLowerCase())) continue;
 
         final catName = item['category'] is Map
             ? (item['category']['name']?.toString().trim() ?? 'General')
@@ -3249,6 +3251,13 @@ class _CreateDeliveryOrderDialogState extends State<_CreateDeliveryOrderDialog> 
 
         loadedCategories.add(catName);
 
+        final List<String> dbFlavors = (item['options'] is List)
+            ? (item['options'] as List)
+                .map((o) => o['option_name']?.toString().trim() ?? '')
+                .where((n) => n.isNotEmpty)
+                .toList()
+            : const <String>[];
+
         // Check if item has sizes
         if (item['sizes'] is List && (item['sizes'] as List).isNotEmpty) {
           for (final size in (item['sizes'] as List)) {
@@ -3263,6 +3272,7 @@ class _CreateDeliveryOrderDialogState extends State<_CreateDeliveryOrderDialog> 
                 'price': sizePrice,
                 'image': imgUrl,
                 'bytes': itemBytes,
+                'flavors': dbFlavors,
               });
             }
           }
@@ -3274,6 +3284,7 @@ class _CreateDeliveryOrderDialogState extends State<_CreateDeliveryOrderDialog> 
             'price': basePrice,
             'image': imgUrl,
             'bytes': itemBytes,
+            'flavors': dbFlavors,
           });
         }
       }
@@ -3789,7 +3800,12 @@ class _CreateDeliveryOrderDialogState extends State<_CreateDeliveryOrderDialog> 
                                       ],
                                       InkWell(
                                         onTap: () async {
-                                          final flavors = MenuFlavorRegistry.getFlavorsForItem(name, category: item['cat']?.toString());
+                                          final dbFlavors = (item['flavors'] is List)
+                                              ? List<String>.from(item['flavors'])
+                                              : const <String>[];
+                                          final flavors = dbFlavors.isNotEmpty
+                                              ? dbFlavors
+                                              : MenuFlavorRegistry.getFlavorsForItem(name, category: item['cat']?.toString());
                                           String effectiveName = name;
 
                                           if (flavors.isNotEmpty) {

@@ -66,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? openEncryptedConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,6 +82,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 4) {
             await _migrateTo4(m);
+          }
+          if (from < 5) {
+            await _migrateTo5(m);
           }
         },
         beforeOpen: (OpeningDetails details) async {
@@ -114,6 +117,24 @@ class AppDatabase extends _$AppDatabase {
   /// Version 4: OBX-12 (#21): Add schema_version to sync_outbox
   Future<void> _migrateTo4(Migrator m) async {
     await m.addColumn(syncOutbox, syncOutbox.schemaVersion);
+  }
+
+  /// Version 5: Persist menu image paths and descriptions locally for offline mode
+  Future<void> _migrateTo5(Migrator m) async {
+    Future<void> safeAddColumn(TableInfo table, GeneratedColumn column) async {
+      try {
+        await m.addColumn(table, column);
+      } catch (e) {
+        if (!e.toString().toLowerCase().contains('duplicate column')) rethrow;
+      }
+    }
+
+    await safeAddColumn(localMenuCategories, localMenuCategories.imagePath);
+    await safeAddColumn(localMenuCategories, localMenuCategories.description);
+    await safeAddColumn(localMenuItems, localMenuItems.imageUrl);
+    await safeAddColumn(localMenuItems, localMenuItems.description);
+    await safeAddColumn(localDeals, localDeals.imagePath);
+    await safeAddColumn(localDeals, localDeals.description);
   }
 
   /// Convenience retention pruning method (30-day synced) per Directive Q9.2.

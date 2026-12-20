@@ -4324,6 +4324,7 @@ class _TakeawayMenuItem {
   final String imagePath;
   final Uint8List? imageBytes;
   final List<Map<String, dynamic>> dealComponents;
+  final List<String> flavors;
 
   const _TakeawayMenuItem({
     this.id,
@@ -4333,6 +4334,7 @@ class _TakeawayMenuItem {
     required this.imagePath,
     this.imageBytes,
     this.dealComponents = const [],
+    this.flavors = const [],
   });
 
   _TakeawayMenuItem copyWith({
@@ -4423,122 +4425,90 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
     _orderGuardNotifier.updateOrderOpen(_orderGuardId, _cartItems.isNotEmpty);
   }
 
-  final List<_TakeawayMenuItem> _menuDatabase = [
-    // Exclusive Deals & Combos
-    _TakeawayMenuItem(name: "EXCLUSIVE DEALS (Pizza+Biryani+Panini+Shakes+Bottle)", category: 'Deals', price: 2499, imagePath: 'assets/images/image.jpg'),
-    _TakeawayMenuItem(name: "Family Feast Combo Deal (2 Family Pizzas + 4 Broast + Loaded Fries + 1.5L Coke)", category: 'Deals', price: 3299, imagePath: 'assets/images/Special.png'),
-    _TakeawayMenuItem(name: "Duo Craver Pack (2 Gourmet Burgers + Garlic Fries + 2 Drinks)", category: 'Deals', price: 1649, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    _TakeawayMenuItem(name: "Midnight Craving Deal (1 Large Pizza + Cheesy Panini + 2 Drinks)", category: 'Deals', price: 1999, imagePath: 'assets/images/Pizza.png'),
-    _TakeawayMenuItem(name: "Student Saver Deal (1 Zinger Burger + Plain Fries + 1 Drink)", category: 'Deals', price: 749, imagePath: 'assets/images/chicken_burger_hero.jpg'),
+  final List<_TakeawayMenuItem> _menuDatabase = [];
 
-    // Pizzas
-    _TakeawayMenuItem(name: "Classic Pizza's (Small)", category: 'Pizza', price: 849, imagePath: 'assets/images/Fajita.png'),
-    _TakeawayMenuItem(name: "Classic Pizza's (Medium)", category: 'Pizza', price: 1449, imagePath: 'assets/images/Fajita.png'),
-    _TakeawayMenuItem(name: "Classic Pizza's (Large)", category: 'Pizza', price: 1749, imagePath: 'assets/images/Fajita.png'),
-    _TakeawayMenuItem(name: "Classic Pizza's (Family)", category: 'Pizza', price: 2349, imagePath: 'assets/images/Fajita.png'),
-    _TakeawayMenuItem(name: "Modren Pizza's (Small)", category: 'Pizza', price: 849, imagePath: 'assets/images/Modern.png'),
-    _TakeawayMenuItem(name: "Modren Pizza's (Medium)", category: 'Pizza', price: 1549, imagePath: 'assets/images/Modern.png'),
-    _TakeawayMenuItem(name: "Modren Pizza's (Large)", category: 'Pizza', price: 1999, imagePath: 'assets/images/Modern.png'),
-    _TakeawayMenuItem(name: "Modren Pizza's (Family)", category: 'Pizza', price: 2499, imagePath: 'assets/images/Modern.png'),
-    _TakeawayMenuItem(name: "Special Pizza's (Medium)", category: 'Pizza', price: 1699, imagePath: 'assets/images/Special.png'),
-    _TakeawayMenuItem(name: "Special Pizza's (Large)", category: 'Pizza', price: 2199, imagePath: 'assets/images/Special.png'),
-    _TakeawayMenuItem(name: "Special Pizza's (Family)", category: 'Pizza', price: 2999, imagePath: 'assets/images/Special.png'),
-
-    // Steaks
-    _TakeawayMenuItem(name: "Tarragon Chicken Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-    _TakeawayMenuItem(name: "Mushroom Chicken Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-    _TakeawayMenuItem(name: "Twin Chicken Steak", category: 'Steak', price: 1599, imagePath: 'assets/images/chicken_steak.png'),
-    _TakeawayMenuItem(name: "Smoked BBQ Chicken Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-    _TakeawayMenuItem(name: "Hot Shot Jalapeno Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-
-    // Burgers
-    _TakeawayMenuItem(name: "Beef Cheese Stuff Burger", category: 'Burger', price: 1349, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    _TakeawayMenuItem(name: "Hungry Stacker Beef Burger", category: 'Burger', price: 1349, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    _TakeawayMenuItem(name: "The Smashroom Beef Burger", category: 'Burger', price: 1099, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    _TakeawayMenuItem(name: "Hungry Special Chicken Burger", category: 'Burger', price: 899, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    _TakeawayMenuItem(name: "Crispy BBQ Chicken Burger", category: 'Burger', price: 999, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    _TakeawayMenuItem(name: "Zinger Burger", category: 'Burger', price: 499, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    _TakeawayMenuItem(name: "Student Burger", category: 'Burger', price: 450, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-
-    // Brost
-    _TakeawayMenuItem(name: "Half Dajjaj Broast (with Fries)", category: 'Brost', price: 1250, imagePath: 'assets/images/broast_hero.jpg'),
-    _TakeawayMenuItem(name: "Family Dajjaj Broast (with Fries)", category: 'Brost', price: 2400, imagePath: 'assets/images/broast_hero.jpg'),
-
-    // Pasta
-    _TakeawayMenuItem(name: "Chicken Alfredo Pasta", category: 'Pasta', price: 999, imagePath: 'assets/images/pasta_hero.jpg'),
-    _TakeawayMenuItem(name: "Penne Arrabiata Pasta", category: 'Pasta', price: 999, imagePath: 'assets/images/penne.png'),
-    _TakeawayMenuItem(name: "Hungry Parmesan Pasta", category: 'Pasta', price: 1099, imagePath: 'assets/images/Permission.png'),
-
-    // Panini
-    _TakeawayMenuItem(name: "Cheesy Panini Sandwich", category: 'Panini', price: 1099, imagePath: 'assets/images/panini_hero.jpg'),
-    _TakeawayMenuItem(name: "Hungry Club Panini", category: 'Panini', price: 849, imagePath: 'assets/images/panini_hero.jpg'),
-    _TakeawayMenuItem(name: "Special BBQ Panini", category: 'Panini', price: 849, imagePath: 'assets/images/panini_hero.jpg'),
-
-    // Appetizer
-    _TakeawayMenuItem(name: "Chicken Nuggets (6pcs with Fries)", category: 'Appetizer', price: 399, imagePath: 'assets/images/Nuggets.png'),
-    _TakeawayMenuItem(name: "Crispy Chicken Wings (6pcs)", category: 'Appetizer', price: 399, imagePath: 'assets/images/Wings.png'),
-    _TakeawayMenuItem(name: "Peri-Peri Wings (6pcs)", category: 'Appetizer', price: 499, imagePath: 'assets/images/peri.png'),
-    _TakeawayMenuItem(name: "Honey BBQ Wings (6pcs)", category: 'Appetizer', price: 499, imagePath: 'assets/images/Honey.png'),
-
-    // Fries
-    _TakeawayMenuItem(name: "Hungry Loaded Fries", category: 'Fries', price: 749, imagePath: 'assets/images/Loaded.png'),
-    _TakeawayMenuItem(name: "Honey Mustard Fries", category: 'Fries', price: 449, imagePath: 'assets/images/Mustard.png'),
-    _TakeawayMenuItem(name: "Garlic Mayo Fries", category: 'Fries', price: 499, imagePath: 'assets/images/Garlic.png'),
-    _TakeawayMenuItem(name: "Masala Fries", category: 'Fries', price: 299, imagePath: 'assets/images/Masala.png'),
-    _TakeawayMenuItem(name: "Plain Salted Fries", category: 'Fries', price: 279, imagePath: 'assets/images/Simple.png'),
-
-    // Drinks / Soft Drinks
-    _TakeawayMenuItem(name: "Fresh Lime Drink", category: 'Drinks', price: 250, imagePath: 'assets/images/FreshLime.png'),
-    _TakeawayMenuItem(name: "Mint Margarita", category: 'Drinks', price: 300, imagePath: 'assets/images/Mint.png'),
-    _TakeawayMenuItem(name: "NR Coke", category: 'Drinks', price: 100, imagePath: 'assets/images/Coke.png'),
-    _TakeawayMenuItem(name: "NR Sprite", category: 'Drinks', price: 100, imagePath: 'assets/images/Sprite.png'),
-    _TakeawayMenuItem(name: "Coke Tin Pack", category: 'Drinks', price: 160, imagePath: 'assets/images/CokeTin.png'),
-    _TakeawayMenuItem(name: "Mineral Water", category: 'Drinks', price: 80, imagePath: 'assets/images/Mineral.png'),
-
-    // Toppings
-    _TakeawayMenuItem(name: "Extra Cheese Topping", category: 'Topping', price: 200, imagePath: 'assets/images/Cheese.png'),
-    _TakeawayMenuItem(name: "Extra BBQ Sauce", category: 'Topping', price: 150, imagePath: 'assets/images/BBqSauce.png'),
-    _TakeawayMenuItem(name: "Extra Garlic Mayo", category: 'Topping', price: 150, imagePath: 'assets/images/GarlicMayo.png'),
-    _TakeawayMenuItem(name: "Mash Potato Side", category: 'Topping', price: 250, imagePath: 'assets/images/MeshPatato.png'),
-
-    // Hot & Cold Beverages
-    _TakeawayMenuItem(name: "Cappuccino Coffee", category: 'Hot Coffee', price: 599, imagePath: 'assets/images/Capachino.png'),
-    _TakeawayMenuItem(name: "Espresso Double Shot", category: 'Hot Coffee', price: 750, imagePath: 'assets/images/ExpressoDouble.png'),
-    _TakeawayMenuItem(name: "Strawberry Iced Latte", category: 'Cold Coffee', price: 599, imagePath: 'assets/images/Strawberry.png'),
-    _TakeawayMenuItem(name: "Caramel Iced Latte", category: 'Cold Coffee', price: 599, imagePath: 'assets/images/Cerimal.png'),
-
-    // Ice Cream & Desserts
-    _TakeawayMenuItem(name: "Kulfa Ice Cream (Single)", category: 'Dessert', price: 199, imagePath: 'assets/images/ice_cream_hero.jpg'),
-    _TakeawayMenuItem(name: "Kulfa Ice Cream (Double)", category: 'Dessert', price: 399, imagePath: 'assets/images/ice_cream_hero.jpg'),
-    _TakeawayMenuItem(name: "Pina Colada Mocktail", category: 'Dessert', price: 650, imagePath: 'assets/images/pina.png'),
-    _TakeawayMenuItem(name: "Blueberry Mojito", category: 'Dessert', price: 450, imagePath: 'assets/images/blueBerry.png'),
-    _TakeawayMenuItem(name: "Mango Smoothie", category: 'Dessert', price: 199, imagePath: 'assets/images/MangoS.png'),
-    _TakeawayMenuItem(name: "Chocolate Ice Shake", category: 'Dessert', price: 590, imagePath: 'assets/images/ChocolateI.png'),
-    _TakeawayMenuItem(name: "Banana Milkshake", category: 'Dessert', price: 400, imagePath: 'assets/images/BananaShake.png'),
-  ];
-
-  List<String> _categories = [
-    'All',
-    'Deals',
-    'Pizza',
-    'Steak',
-    'Burger',
-    'Brost',
-    'Pasta',
-    'Panini',
-    'Appetizer',
-    'Fries',
-    'Drinks',
-    'Topping',
-    'Hot Coffee',
-    'Cold Coffee',
-    'Dessert'
-  ];
+  List<String> _categories = ['All'];
   bool _isLoadingMenu = false;
 
   Future<void> _loadMenuFromDatabase() async {
     setState(() => _isLoadingMenu = true);
     try {
+      // Local-First: render local SQLite menu immediately if cached (<5ms)
+      if (FeatureFlags.offlineFirstEnabled) {
+        try {
+          final db = widget.ref.read(appDatabaseProvider);
+          final localCats = await db.catalogDao.getAllCategories();
+          final localItems = await db.catalogDao.getAllMenuItems();
+          final localDeals = await db.catalogDao.getAllDeals();
+          final localSizes = await db.catalogDao.getAllMenuItemSizes();
+          final localOptions = await db.catalogDao.getAllMenuItemOptions();
+
+          if (localItems.isNotEmpty || localDeals.isNotEmpty) {
+            final localLoadedItems = <_TakeawayMenuItem>[];
+            final localLoadedCats = <String>{'All'};
+            if (localDeals.isNotEmpty) {
+              localLoadedCats.add('Deals');
+              for (final d in localDeals) {
+                localLoadedItems.add(_TakeawayMenuItem(
+                  id: d.id,
+                  name: d.name,
+                  category: 'Deals',
+                  price: d.dealPrice,
+                  imagePath: d.imagePath.isNotEmpty ? d.imagePath : 'assets/images/image.jpg',
+                ));
+              }
+            }
+            for (final c in localCats) {
+              if (c.name.trim().isNotEmpty) localLoadedCats.add(c.name.trim());
+            }
+            for (final i in localItems) {
+              final matchedCat = localCats.cast<dynamic>().firstWhere(
+                (c) => c.id == i.categoryId || c.name.toLowerCase() == i.categoryId.toLowerCase(),
+                orElse: () => null,
+              );
+              final catName = matchedCat != null ? matchedCat.name : i.categoryId;
+              if (catName.trim().isNotEmpty) localLoadedCats.add(catName.trim());
+              final itemFlavors = localOptions
+                  .where((o) => o.menuItemId == i.id && o.optionName.isNotEmpty)
+                  .map((o) => o.optionName)
+                  .toList();
+              final itemSizes = localSizes.where((s) => s.menuItemId == i.id).toList();
+              if (itemSizes.isNotEmpty) {
+                for (final s in itemSizes) {
+                  final sPrice = (i.basePrice * s.priceMultiplier).roundToDouble();
+                  localLoadedItems.add(_TakeawayMenuItem(
+                    id: i.id,
+                    name: '${i.name} (${s.sizeName})',
+                    category: catName,
+                    price: sPrice,
+                    imagePath: i.imageUrl,
+                    flavors: itemFlavors,
+                  ));
+                }
+              } else {
+                localLoadedItems.add(_TakeawayMenuItem(
+                  id: i.id,
+                  name: i.name,
+                  category: catName,
+                  price: i.basePrice,
+                  imagePath: i.imageUrl,
+                  flavors: itemFlavors,
+                ));
+              }
+            }
+            if (mounted && localLoadedItems.isNotEmpty) {
+              setState(() {
+                _menuDatabase
+                  ..clear()
+                  ..addAll(localLoadedItems);
+                if (localLoadedCats.length > 1) _categories = localLoadedCats.toList();
+                _isLoadingMenu = false;
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
       List<dynamic> dbCategories = [];
       List<dynamic> dbItems = [];
       List<dynamic> dbDeals = [];
@@ -4548,12 +4518,16 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
         final results = await Future.wait([
           menuApi.listCategories(),
           menuApi.listItems(),
-          menuApi.listDeals(),
+          menuApi.listDeals().catchError((_) => <Map<String, dynamic>>[]),
         ]);
         dbCategories = results[0];
         dbItems = results[1];
         dbDeals = results[2];
       } catch (err) {
+        if (_menuDatabase.isNotEmpty) {
+          if (mounted) setState(() => _isLoadingMenu = false);
+          return;
+        }
         if (FeatureFlags.offlineFirstEnabled) {
           final db = widget.ref.read(appDatabaseProvider);
           final localCats = await db.catalogDao.getAllCategories();
@@ -4628,10 +4602,18 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
       }
 
       // 3. Add Items from Database
+      final sizedItemNames = dbItems
+          .where((it) => it['sizes'] is List && (it['sizes'] as List).isNotEmpty)
+          .map((it) => (it['name']?.toString().trim() ?? '').toLowerCase())
+          .where((n) => n.isNotEmpty)
+          .toSet();
+
       for (final item in dbItems) {
         final itemId = item['id']?.toString();
         final itemName = item['name']?.toString().trim() ?? '';
         if (itemName.isEmpty) continue;
+        final hasSizes = item['sizes'] is List && (item['sizes'] as List).isNotEmpty;
+        if (!hasSizes && sizedItemNames.contains(itemName.toLowerCase())) continue;
 
         final catName = item['category'] is Map
             ? (item['category']['name']?.toString().trim() ?? 'General')
@@ -4673,6 +4655,13 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
 
         loadedCategories.add(catName);
 
+        final List<String> dbFlavors = (item['options'] is List)
+            ? (item['options'] as List)
+                .map((o) => o['option_name']?.toString().trim() ?? '')
+                .where((n) => n.isNotEmpty)
+                .toList()
+            : const <String>[];
+
         // Check if item has sizes
         if (item['sizes'] is List && (item['sizes'] as List).isNotEmpty) {
           for (final size in (item['sizes'] as List)) {
@@ -4687,6 +4676,7 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
                 price: sizePrice,
                 imagePath: imgUrl,
                 imageBytes: itemBytes,
+                flavors: dbFlavors,
               ));
             }
           }
@@ -4698,6 +4688,7 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
             price: basePrice,
             imagePath: imgUrl,
             imageBytes: itemBytes,
+            flavors: dbFlavors,
           ));
         }
       }
@@ -4931,7 +4922,9 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
         );
       }
     } else {
-      final flavors = MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
+      final flavors = item.flavors.isNotEmpty
+          ? item.flavors
+          : MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
       if (flavors.isNotEmpty) {
         final selectedFlavor = await QuickFlavorSelectionDialog.show(
           context,
@@ -4949,6 +4942,7 @@ class _TakeawayOrderMenuDialogState extends State<_TakeawayOrderMenuDialog> {
           price: item.price,
           imagePath: item.imagePath,
           imageBytes: item.imageBytes,
+          flavors: item.flavors,
         );
       }
     }

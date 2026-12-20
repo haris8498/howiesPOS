@@ -156,233 +156,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   int _activeDealIndex = 0;
   bool _showExclusiveDealsBanner = true;
 
-  final List<MenuCategoryItem> _allCategories = [
-    MenuCategoryItem(
-      id: 'deals',
-      name: 'Exclusive Deals',
-      categoryKey: 'deals',
-      badgeText: 'HOT DEALS',
-      imagePath: 'assets/images/Pizza.png',
-      description: 'Value meal combos, family feast bundles, discounted combos & seasonal specials.',
-      icon: Icons.local_offer_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'pizza',
-      name: 'Pizza',
-      categoryKey: 'pizza',
-      badgeText: 'Pizza',
-      imagePath: 'assets/images/Pizza.png',
-      description: 'Melted cheese, chicken toppings, colorful vegetables & crispy charred crust.',
-      icon: Icons.local_pizza_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'chicken-steak',
-      name: 'Chicken Steak',
-      categoryKey: 'chicken-steak',
-      badgeText: 'Steak',
-      imagePath: 'assets/images/chicken_steak.png',
-      description: 'Tender grilled chicken steak with creamy sauce, mashed potato & vegetables.',
-      icon: Icons.set_meal_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'burger',
-      name: 'Burger',
-      categoryKey: 'burger',
-      badgeText: 'Burger',
-      imagePath: 'assets/images/beef_burger_hero.jpg',
-      description: 'Gourmet beef & chicken burgers with melted cheese, lettuce, tomato & brioche bun.',
-      icon: Icons.lunch_dining_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'dajjaj-brost',
-      name: 'Dajjaj Brost',
-      categoryKey: 'dajjaj-brost',
-      badgeText: 'Brost',
-      imagePath: 'assets/images/broast_hero.jpg',
-      description: 'Golden crispy broast chicken pieces served with fries, garlic dip & lemon.',
-      icon: Icons.restaurant_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'pasta',
-      name: 'Pasta',
-      categoryKey: 'pasta',
-      badgeText: 'Pasta',
-      imagePath: 'assets/images/pasta_hero.jpg',
-      description: 'Creamy chicken Alfredo pasta with parmesan cheese, Italian herbs & grilled chicken.',
-      icon: Icons.ramen_dining_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'panini',
-      name: 'Panini',
-      categoryKey: 'panini',
-      badgeText: 'Panini',
-      imagePath: 'assets/images/panini_hero.jpg',
-      description: 'Toasted grilled panini sandwich with melted cheese, chicken & fresh vegetables.',
-      icon: Icons.breakfast_dining_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'appetizer',
-      name: 'Appetizer',
-      categoryKey: 'appetizer',
-      badgeText: 'Appetizer',
-      imagePath: 'assets/images/appetizer_hero.jpg',
-      description: 'Crispy nuggets, wings, french fries & dipping sauces served on a platter.',
-      icon: Icons.tapas_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'fries',
-      name: 'Fries',
-      categoryKey: 'fries',
-      badgeText: 'Fries',
-      imagePath: 'assets/images/fries_hero.jpg',
-      description: 'Golden crispy French fries including loaded fries with melted cheese & sauces.',
-      icon: Icons.fastfood_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'beverages',
-      name: 'Beverages',
-      categoryKey: 'beverages',
-      badgeText: 'Drinks',
-      imagePath: 'assets/images/beverages_hero.jpg',
-      description: 'Ice-cold soft drinks, bottled mineral water & cold beverages with ice condensation.',
-      icon: Icons.local_drink_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'extra-topping',
-      name: 'Extra Topping',
-      categoryKey: 'extra-topping',
-      badgeText: 'Topping',
-      imagePath: 'assets/images/toppings_hero.jpg',
-      description: 'Melted cheese, BBQ sauce, garlic mayo, jalapeno sauce & honey mustard.',
-      icon: Icons.category_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'hot-beverages',
-      name: 'Hot Beverages',
-      categoryKey: 'hot-beverages',
-      badgeText: 'Hot Coffee',
-      imagePath: 'assets/images/hot_beverages_hero.jpg',
-      description: 'Cappuccino, espresso, latte, hot chocolate & brewed tea cups with steam.',
-      icon: Icons.coffee_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'cold-coffee',
-      name: 'Cold Coffee',
-      categoryKey: 'cold-coffee',
-      badgeText: 'Iced Coffee',
-      imagePath: 'assets/images/cold_coffee_hero.jpg',
-      description: 'Caramel iced latte, vanilla iced latte, mocha & strawberry iced latte with ice.',
-      icon: Icons.icecream_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'ice-cream',
-      name: 'Ice Cream',
-      categoryKey: 'ice-cream',
-      badgeText: 'Ice Cream',
-      imagePath: 'assets/images/ice_cream_hero.jpg',
-      description: 'Kulfa, mango, vanilla, chocolate & strawberry scoops in elegant bowls.',
-      icon: Icons.cookie_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'mocktails',
-      name: 'Mocktails',
-      categoryKey: 'mocktails',
-      badgeText: 'Mocktail',
-      imagePath: 'assets/images/mocktails_hero.jpg',
-      description: 'Vibrant colorful mocktails in elegant glasses with fresh fruit & mint garnishes.',
-      icon: Icons.local_bar_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'mojito',
-      name: 'Mojito',
-      categoryKey: 'mojito',
-      badgeText: 'Mojito',
-      imagePath: 'assets/images/Mojito.png',
-      description: 'Fresh mojitos with crushed ice, mint leaves, lime slices & fruit flavors.',
-      icon: Icons.local_cafe_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'smoothies',
-      name: 'Smoothies',
-      categoryKey: 'smoothies',
-      badgeText: 'Smoothie',
-      imagePath: 'assets/images/Smooth.png',
-      description: 'Thick creamy fruit smoothies featuring mango, banana, mixed berry & strawberry.',
-      icon: Icons.blender_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'ice-shakes',
-      name: 'Ice Shakes',
-      categoryKey: 'ice-shakes',
-      badgeText: 'Shake',
-      imagePath: 'assets/images/ice shake.webp',
-      description: 'Rich thick ice shakes in mango, vanilla, caramel, chocolate & Kulfa flavors.',
-      icon: Icons.water_drop_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'milk-shakes',
-      name: 'Milk Shakes',
-      categoryKey: 'milk-shakes',
-      badgeText: 'Milkshake',
-      imagePath: 'assets/images/Milk shake.png',
-      description: 'Creamy chilled milkshakes with apple, banana, seasonal fruit & strawberry.',
-      icon: Icons.emoji_food_beverage_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'soft-drinks',
-      name: 'Soft Drinks',
-      categoryKey: 'soft-drinks',
-      badgeText: 'Soda',
-      imagePath: 'assets/images/soft.png',
-      description: 'Fresh lime and mint-based refreshing drinks served in glasses with crushed ice.',
-      icon: Icons.wine_bar_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'pakistani-karahi',
-      name: 'Pakistani Karahi',
-      categoryKey: 'pakistani-karahi',
-      badgeText: 'Karahi & Handi',
-      imagePath: 'assets/images/pakistani_karahi.jpg',
-      description: 'Authentic Pakistani Chicken Karahi, Handi & aromatic Biryani cooked with rich spices and herbs.',
-      icon: Icons.local_fire_department_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'biryani',
-      name: 'Biryani',
-      categoryKey: 'biryani',
-      badgeText: 'Biryani',
-      imagePath: 'assets/images/pakistani_biryani.jpg',
-      description: 'Aromatic Bombay Chicken Biryani and Hungry Special Biryani cooked with fragrant basmati rice.',
-      icon: Icons.restaurant_menu_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'soup',
-      name: 'Soup',
-      categoryKey: 'soup',
-      badgeText: 'Soup',
-      imagePath: 'assets/images/delicious_soup.jpg',
-      description: 'Warm, rich & comforting Hot & Sour, Corn, and Hungry Special Soups.',
-      icon: Icons.soup_kitchen_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'tandoori',
-      name: 'Tandoori',
-      categoryKey: 'tandoori',
-      badgeText: 'Tandoori',
-      imagePath: 'assets/images/tandoori_naan.jpg',
-      description: 'Freshly baked Roti, Roghni Naan, Sada Naan & Kalwanji Naan straight from clay tandoor.',
-      icon: Icons.bakery_dining_rounded,
-    ),
-    MenuCategoryItem(
-      id: 'salad',
-      name: 'Salad & Raita',
-      categoryKey: 'salad',
-      badgeText: 'Salad & Raita',
-      imagePath: 'assets/images/salad_raita_hero.jpg',
-      description: 'Fresh crispy Green Salad and soothing Zeera Raita to complement your meal.',
-      icon: Icons.eco_rounded,
-    ),
-  ];
+  final List<MenuCategoryItem> _allCategories = [];
 
   // Mutable lists for category sub-items
   late List<Map<String, dynamic>> _pizzaSubCategories;
@@ -416,14 +190,135 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     });
   }
 
+  Future<void> _loadMenuFromLocalSqlite() async {
+    try {
+      final db = ref.read(appDatabaseProvider);
+      final localCats = await db.catalogDao.getAllCategories();
+      final localItems = await db.catalogDao.getAllMenuItems();
+      final localDeals = await db.catalogDao.getAllDeals();
+      final localSizes = await db.catalogDao.getAllMenuItemSizes();
+      final localOptions = await db.catalogDao.getAllMenuItemOptions();
+
+      if (!mounted) return;
+
+      setState(() {
+        for (final cat in localCats) {
+          final catId = cat.id;
+          final catName = cat.name;
+          if (catName.isEmpty) continue;
+
+          final imgPath = cat.imagePath.isNotEmpty ? cat.imagePath : 'assets/images/Pizza.png';
+          Uint8List? imgBytes;
+          if (imgPath.startsWith('data:image') || imgPath.contains(';base64,')) {
+            try {
+              imgBytes = base64Decode(imgPath.split(',').last);
+              _deviceImageCache[imgPath] = imgBytes;
+            } catch (_) {}
+          }
+
+          final existingIndex = _allCategories.indexWhere(
+            (c) => c.id == catId || c.name.toLowerCase() == catName.toLowerCase(),
+          );
+          if (existingIndex == -1) {
+            _allCategories.add(MenuCategoryItem(
+              id: catId,
+              name: catName,
+              categoryKey: catId,
+              badgeText: 'Category',
+              imagePath: imgPath,
+              imageBytes: imgBytes,
+              description: cat.description.isNotEmpty ? cat.description : 'Delicious collection of $catName.',
+              icon: Icons.category_rounded,
+            ));
+          }
+        }
+
+        if (localDeals.isNotEmpty) {
+          final List<DealItem> loadedDeals = [];
+          for (final d in localDeals) {
+            loadedDeals.add(DealItem(
+              id: d.id,
+              title: d.name,
+              subtitle: '',
+              dealPrice: d.dealPrice,
+              badgeText: 'EXCLUSIVE DEAL',
+              imagePath: d.imagePath.isNotEmpty ? d.imagePath : 'assets/images/image.jpg',
+              description: d.description,
+              items: const [],
+              isAvailable: d.isAvailable,
+            ));
+          }
+          if (loadedDeals.isNotEmpty) {
+            _dealsList.clear();
+            _dealsList.addAll(loadedDeals);
+          }
+        }
+
+        for (final item in localItems) {
+          final itemName = item.name;
+          final matchedCat = localCats.cast<dynamic>().firstWhere(
+            (c) => c.id == item.categoryId,
+            orElse: () => null,
+          );
+          final categoryName = matchedCat != null ? matchedCat.name : item.categoryId;
+          if (itemName.isEmpty) continue;
+
+          final pVal = item.basePrice;
+          final itemSizes = localSizes.where((s) => s.menuItemId == item.id).toList();
+          final Map<String, String> pricesMap = {};
+          for (final s in itemSizes) {
+            final sPrice = (pVal * s.priceMultiplier).round();
+            pricesMap[s.sizeName] = 'PKR $sPrice';
+          }
+
+          final List<String> flavorsList = localOptions
+              .where((o) => o.menuItemId == item.id && o.optionName.isNotEmpty)
+              .map((o) => o.optionName)
+              .toList();
+
+          final imgPath = item.imageUrl.isNotEmpty ? item.imageUrl : 'assets/images/Pizza.png';
+          Uint8List? itemBytes;
+          if (imgPath.startsWith('data:image') || imgPath.contains(';base64,')) {
+            try {
+              itemBytes = base64Decode(imgPath.split(',').last);
+              _deviceImageCache[imgPath] = itemBytes;
+            } catch (_) {}
+          }
+
+          final exists = _customMenuItems.any((c) => c['name'] == itemName || c['id'] == item.id);
+          if (!exists) {
+            _customMenuItems.add({
+              'id': item.id,
+              'name': itemName,
+              'category': categoryName,
+              'price': pVal,
+              'description': item.description,
+              'badge': item.isVeg ? 'Veg' : (item.isSpicy ? 'Hot & Spicy' : 'Chef Special'),
+              'imagePath': imgPath,
+              'imageBytes': itemBytes,
+              'hasCustomDeviceImage': imgPath.isNotEmpty && !imgPath.startsWith('assets/'),
+              'pricesMap': pricesMap,
+              'flavorsList': flavorsList,
+              'extras': '',
+            });
+          }
+        }
+      });
+    } catch (_) {}
+  }
+
   Future<void> _loadCategoriesAndItemsFromBackend() async {
+    // Local-First: show cached SQLite menu immediately in <5ms, then refresh from backend
+    if (_allCategories.isEmpty) {
+      await _loadMenuFromLocalSqlite();
+    }
     try {
       final menuApi = ref.read(menuApiServiceProvider);
       // Run category, item, and deal requests concurrently in parallel for maximum speed
       final results = await Future.wait([
         menuApi.listCategories(),
         menuApi.listItems(),
-        menuApi.listDeals(),
+        menuApi.listDeals().catchError((_) => <Map<String, dynamic>>[]),
       ]);
 
       final dbCategories = results[0];
@@ -544,6 +439,22 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           final catIdLower = (item['category_id']?.toString() ?? categoryName).toLowerCase();
           if (itemName.isEmpty) continue;
 
+          if (categoryName.isNotEmpty &&
+              !_allCategories.any((c) => c.id.toLowerCase() == catIdLower || c.name.toLowerCase() == categoryName.toLowerCase())) {
+            final fallbackId = (item['category_id']?.toString() ?? '').isNotEmpty
+                ? item['category_id'].toString()
+                : categoryName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '-');
+            _allCategories.add(MenuCategoryItem(
+              id: fallbackId,
+              name: categoryName,
+              categoryKey: fallbackId,
+              badgeText: 'Category',
+              imagePath: item['image_url']?.toString() ?? '',
+              description: 'Delicious collection of $categoryName.',
+              icon: Icons.category_rounded,
+            ));
+          }
+
           final pVal = double.tryParse(item['base_price']?.toString() ?? '0') ?? 0.0;
           final priceStr = 'PKR ${pVal.toInt()}';
           final imgPath = item['image_url']?.toString() ?? '';
@@ -637,49 +548,53 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           }
 
           // Also keep in custom menu items for search & general lookup
-          final exists = _customMenuItems.any((c) => c['name'] == itemName || c['id'] == item['id']);
-          if (!exists) {
-            final Map<String, String> pricesMap = {};
-            if (item['sizes'] is List) {
-              for (final s in (item['sizes'] as List)) {
-                final sName = s['size_name']?.toString() ?? '';
-                final sPrice = s['price']?.toString() ?? '';
-                if (sName.isNotEmpty && sPrice.isNotEmpty) {
-                  pricesMap[sName] = 'PKR $sPrice';
-                }
+          final existingIdx = _customMenuItems.indexWhere((c) => c['name'] == itemName || c['id'] == item['id']);
+          final Map<String, String> pricesMap = {};
+          if (item['sizes'] is List) {
+            for (final s in (item['sizes'] as List)) {
+              final sName = s['size_name']?.toString() ?? '';
+              final sPrice = s['price']?.toString() ?? '';
+              if (sName.isNotEmpty && sPrice.isNotEmpty) {
+                pricesMap[sName] = 'PKR $sPrice';
               }
             }
+          }
 
-            final List<String> flavorsList = [];
-            if (item['options'] is List) {
-              for (final o in (item['options'] as List)) {
-                final oName = o['option_name']?.toString() ?? '';
-                if (oName.isNotEmpty) flavorsList.add(oName);
-              }
+          final List<String> flavorsList = [];
+          if (item['options'] is List) {
+            for (final o in (item['options'] as List)) {
+              final oName = o['option_name']?.toString() ?? '';
+              if (oName.isNotEmpty) flavorsList.add(oName);
             }
+          }
 
-            Uint8List? itemBytes;
-            if (imgPath.startsWith('data:image') || imgPath.contains(';base64,')) {
-              try {
-                itemBytes = base64Decode(imgPath.split(',').last);
-                _deviceImageCache[imgPath] = itemBytes;
-              } catch (_) {}
-            }
+          Uint8List? itemBytes;
+          if (imgPath.startsWith('data:image') || imgPath.contains(';base64,')) {
+            try {
+              itemBytes = base64Decode(imgPath.split(',').last);
+              _deviceImageCache[imgPath] = itemBytes;
+            } catch (_) {}
+          }
 
-            _customMenuItems.add({
-              'id': item['id'],
-              'name': itemName,
-              'category': categoryName,
-              'price': pVal,
-              'description': item['description']?.toString() ?? '',
-              'badge': item['is_veg'] == true ? 'Veg' : (item['is_spicy'] == true ? 'Hot & Spicy' : 'Chef Special'),
-              'imagePath': imgPath,
-              'imageBytes': itemBytes,
-              'hasCustomDeviceImage': imgPath.isNotEmpty && !imgPath.startsWith('assets/'),
-              'pricesMap': pricesMap,
-              'flavorsList': flavorsList,
-              'extras': '',
-            });
+          final itemEntry = {
+            'id': item['id'],
+            'name': itemName,
+            'category': categoryName,
+            'price': pVal,
+            'description': item['description']?.toString() ?? '',
+            'badge': item['is_veg'] == true ? 'Veg' : (item['is_spicy'] == true ? 'Hot & Spicy' : 'Chef Special'),
+            'imagePath': imgPath,
+            'imageBytes': itemBytes,
+            'hasCustomDeviceImage': imgPath.isNotEmpty && !imgPath.startsWith('assets/'),
+            'pricesMap': pricesMap,
+            'flavorsList': flavorsList,
+            'extras': '',
+          };
+
+          if (existingIdx == -1) {
+            _customMenuItems.add(itemEntry);
+          } else {
+            _customMenuItems[existingIdx] = itemEntry;
           }
         }
 
@@ -705,311 +620,34 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         if (dbSoftDrinks.isNotEmpty) _softDrinksItems = dbSoftDrinks;
       });
     } catch (err) {
-      debugPrint('ℹ️ [MenuScreen] Backend unavailable, loading from local SQLite: $err');
-      try {
-        final db = ref.read(appDatabaseProvider);
-        final localCats = await db.catalogDao.getAllCategories();
-        final localItems = await db.catalogDao.getAllMenuItems();
-        final localDeals = await db.catalogDao.getAllDeals();
-
-        if (!mounted) return;
-
-        setState(() {
-          for (final cat in localCats) {
-            final catId = cat.id;
-            final catName = cat.name;
-            if (catName.isEmpty) continue;
-
-            final existingIndex = _allCategories.indexWhere(
-              (c) => c.id == catId || c.name.toLowerCase() == catName.toLowerCase(),
-            );
-            if (existingIndex == -1) {
-              _allCategories.add(MenuCategoryItem(
-                id: catId,
-                name: catName,
-                categoryKey: catId,
-                badgeText: 'Category',
-                imagePath: 'assets/images/Pizza.png',
-                description: 'Delicious collection of $catName.',
-                icon: Icons.category_rounded,
-              ));
-            }
-          }
-
-          if (localDeals.isNotEmpty) {
-            final List<DealItem> loadedDeals = [];
-            for (final d in localDeals) {
-              loadedDeals.add(DealItem(
-                id: d.id,
-                title: d.name,
-                subtitle: '',
-                dealPrice: d.dealPrice,
-                badgeText: 'EXCLUSIVE DEAL',
-                imagePath: 'assets/images/image.jpg',
-                description: '',
-                items: const [],
-                isAvailable: d.isAvailable,
-              ));
-            }
-            if (loadedDeals.isNotEmpty) {
-              _dealsList.clear();
-              _dealsList.addAll(loadedDeals);
-            }
-          }
-
-          for (final item in localItems) {
-            final itemName = item.name;
-            final matchedCat = localCats.cast<dynamic>().firstWhere(
-              (c) => c.id == item.categoryId,
-              orElse: () => null,
-            );
-            final categoryName = matchedCat != null ? matchedCat.name : item.categoryId;
-            if (itemName.isEmpty) continue;
-
-            final pVal = item.basePrice;
-            final exists = _customMenuItems.any((c) => c['name'] == itemName || c['id'] == item.id);
-            if (!exists) {
-              _customMenuItems.add({
-                'id': item.id,
-                'name': itemName,
-                'category': categoryName,
-                'price': pVal,
-                'description': '',
-                'badge': item.isVeg ? 'Veg' : (item.isSpicy ? 'Hot & Spicy' : 'Chef Special'),
-                'imagePath': 'assets/images/Pizza.png',
-                'imageBytes': null,
-                'hasCustomDeviceImage': false,
-                'pricesMap': <String, String>{},
-                'flavorsList': <String>[],
-                'extras': '',
-              });
-            }
-          }
-        });
-      } catch (_) {}
+      debugPrint('ℹ️ [MenuScreen] Backend unavailable, using local SQLite cache: $err');
+      if (_allCategories.isEmpty) {
+        await _loadMenuFromLocalSqlite();
+      }
     }
   }
 
   void _initSubItems() {
-    _pizzaSubCategories = [
-      {
-        'id': 'p1',
-        'title': "Classic Pizza's",
-        'imagePath': 'assets/images/Fajita.png',
-        'prices': {'Small': 'PKR 849', 'Medium': 'PKR 1449', 'Large': 'PKR 1749', 'Family': 'PKR 2349'},
-        'flavors': ['Fajita Pizza', 'Chicken Tikka', 'Malai Boti', 'Sausage Cheese', 'Hot & Spicy', 'Tandoori Bonfire'],
-      },
-      {
-        'id': 'p2',
-        'title': "Modren Pizza's",
-        'imagePath': 'assets/images/Modern.png',
-        'prices': {'Small': 'PKR 849', 'Medium': 'PKR 1549', 'Large': 'PKR 1999', 'Family': 'PKR 2499'},
-        'flavors': ['Ring Pizza', 'Crown Crust', 'Pepperoni Passion', 'Doner Kebab', 'Kebab Stuffer', 'Cheese Stick', 'Chicken Stuffer'],
-      },
-      {
-        'id': 'p3',
-        'title': "Special Pizza's",
-        'imagePath': 'assets/images/Special.png',
-        'prices': {'Medium': 'PKR 1699', 'Large': 'PKR 2199', 'Family': 'PKR 2999'},
-        'flavors': ['Arabic Crispy', 'Hungry Cheese Gold Pizza'],
-      },
-    ];
-
-    _steakItems = [
-      {'name': 'Tarragon', 'price': 'PKR 1499'},
-      {'name': 'Mushroom', 'price': 'PKR 1499'},
-      {'name': 'Twin Steak', 'price': 'PKR 1599'},
-      {'name': 'Smoked BBQ', 'price': 'PKR 1499'},
-      {'name': 'Hot Shot Jalapeno', 'price': 'PKR 1499'},
-      {'name': 'Mexican Hot & Spicy', 'price': 'PKR 1499'},
-    ];
-
-    _beefBurgers = [
-      {'name': 'Beef Cheese Stuff Burger', 'price': 'PKR 1349'},
-      {'name': 'Hungry Stacker', 'price': 'PKR 1349'},
-      {'name': 'The Smashroom', 'price': 'PKR 1099'},
-      {'name': 'Mexicano Beef', 'price': 'PKR 999'},
-      {'name': 'Classic Beef', 'price': 'PKR 999'},
-    ];
-
-    _chickenBurgers = [
-      {'name': 'Hungry Special', 'price': 'PKR 899'},
-      {'name': 'Crispy BBQ', 'price': 'PKR 999'},
-      {'name': 'Juicy Lucy', 'price': 'PKR 899'},
-      {'name': 'Student Burger', 'price': 'PKR 450'},
-      {'name': 'Zeleto Zinger', 'price': 'PKR 549'},
-      {'name': 'Zinger Burger', 'price': 'PKR 499'},
-    ];
-
-    _brostItems = [
-      {'name': 'Half Broast (with Fries & Garlic Sauce)', 'price': 'PKR 1250'},
-      {'name': 'Family Broast (with Fries & Garlic Sauce)', 'price': 'PKR 2400'},
-    ];
-
-    _pastaItems = [
-      {'name': 'Chicken Alfredo', 'desc': 'Creamy Alfredo sauce, grilled chicken, parmesan cheese & fresh herbs.', 'price': 'PKR 999', 'badge': 'Chef Special'},
-      {'name': 'Penne Arrabiata', 'desc': 'Penne pasta cooked in spicy Arrabiata sauce with Italian herbs & garlic.', 'price': 'PKR 999', 'badge': 'Spicy Italian'},
-      {'name': 'Hungry Parmesan', 'desc': 'Signature parmesan pasta loaded with creamy cheese & seasonings.', 'price': 'PKR 1099', 'badge': 'Signature'},
-    ];
-
-    _paniniItems = [
-      {'name': 'Cheesy Panini', 'price': 'PKR 1099'},
-      {'name': 'Hungry Club', 'price': 'PKR 849'},
-      {'name': 'Special BBQ', 'price': 'PKR 849'},
-    ];
-
-    _appetizerItems = [
-      {'name': 'Nuggets (with Fries) - 6pcs', 'price': 'PKR 399', 'image': 'assets/images/Nuggets.png'},
-      {'name': 'Crispy Wings - 6pcs', 'price': 'PKR 399', 'image': 'assets/images/Wings.png'},
-      {'name': 'Peri-Peri Wings - 6pcs', 'price': 'PKR 499', 'image': 'assets/images/peri.png'},
-      {'name': 'Honey BBQ Wings - 6pcs', 'price': 'PKR 499', 'image': 'assets/images/Honey.png'},
-    ];
-
-    _friesItems = [
-      {'name': 'Hungry Loaded Fries', 'price': 'PKR 749', 'image': 'assets/images/Loaded.png'},
-      {'name': 'Honey Mustard Fries', 'price': 'PKR 449', 'image': 'assets/images/Mustard.png'},
-      {'name': 'Garlic Mayo Fries', 'price': 'PKR 499', 'image': 'assets/images/Garlic.png'},
-      {'name': 'Masala Fries', 'price': 'PKR 299', 'image': 'assets/images/Masala.png'},
-      {'name': 'Plain Fries', 'price': 'PKR 279', 'image': 'assets/images/Simple.png'},
-      {'name': 'BBQ Fries', 'price': 'PKR 449', 'image': 'assets/images/BBQ_Fries.png'},
-    ];
-
-    _beveragesItems = [
-      {'name': 'NR Coke', 'price': 'PKR 100', 'image': 'assets/images/Coke.png'},
-      {'name': 'NR Sprite', 'price': 'PKR 100', 'image': 'assets/images/Sprite.png'},
-      {'name': 'Coke Tin Pack', 'price': 'PKR 160', 'image': 'assets/images/CokeTin.png'},
-      {'name': 'Sprite Tin Pack', 'price': 'PKR 160', 'image': 'assets/images/SpriteTin.png'},
-      {'name': 'Mineral Water', 'price': 'PKR 80', 'image': 'assets/images/Mineral.png'},
-    ];
-
-    _extraToppingItems = [
-      {'name': 'Cheese', 'price': 'PKR 200', 'image': 'assets/images/Cheese.png'},
-      {'name': 'BBQ Sauce', 'price': 'PKR 150', 'image': 'assets/images/BBqSauce.png'},
-      {'name': 'Garlic Mayo', 'price': 'PKR 150', 'image': 'assets/images/GarlicMayo.png'},
-      {'name': 'Mash Potato', 'price': 'PKR 250', 'image': 'assets/images/MeshPatato.png'},
-      {'name': 'Jalapeno Sauce', 'price': 'PKR 150', 'image': 'assets/images/Jalapino.png'},
-      {'name': 'Honey Mustard', 'price': 'PKR 150', 'image': 'assets/images/HoneyMustord.png'},
-    ];
-
-    _hotBeveragesItems = [
-      {'name': 'Cappuccino Coffee', 'price': 'PKR 599', 'image': 'assets/images/Capachino.png'},
-      {'name': 'Americano', 'price': 'PKR 399', 'image': 'assets/images/Amercino.png'},
-      {'name': 'Espresso Single Shot', 'price': 'PKR 399', 'image': 'assets/images/Expresso.png'},
-      {'name': 'Espresso Double Shot', 'price': 'PKR 750', 'image': 'assets/images/ExpressoDouble.png'},
-      {'name': 'Hot Chocolate', 'price': 'PKR 699', 'image': 'assets/images/Hot_Chocolate.png'},
-      {'name': 'Mocha', 'price': 'PKR 650', 'image': 'assets/images/Mocha.png'},
-      {'name': 'Latte', 'price': 'PKR 580', 'image': 'assets/images/Latte.png'},
-      {'name': 'Mix Tea', 'price': 'PKR 200', 'image': 'assets/images/mix.png'},
-      {'name': 'Green Tea', 'price': 'PKR 120', 'image': 'assets/images/Greentead.png'},
-    ];
-
-    _coldCoffeeItems = [
-      {'name': 'Strawberry Iced Latte', 'price': 'PKR 599', 'image': 'assets/images/Strawberry.png'},
-      {'name': 'Caramel Iced Latte', 'price': 'PKR 599', 'image': 'assets/images/Cerimal.png'},
-      {'name': 'Vanilla Iced Latte', 'price': 'PKR 599', 'image': 'assets/images/Venala.png'},
-      {'name': 'Mocha Iced Latte', 'price': 'PKR 599', 'image': 'assets/images/Mocha_Lead.png'},
-      {'name': 'Iced Dark Chocolate', 'price': 'PKR 750', 'image': 'assets/images/ice shake.webp'},
-    ];
-
-    _iceCreamFlavors = ['Kulfa', 'Mango', 'Vanilla', 'Chocolate', 'Strawberry'];
-
-    _mocktailsItems = [
-      {'name': 'Pink Lady', 'price': 'PKR 590', 'image': 'assets/images/pink.png'},
-      {'name': 'Pina Colada', 'price': 'PKR 650', 'image': 'assets/images/pina.png'},
-      {'name': 'Zinga Lady', 'price': 'PKR 650', 'image': 'assets/images/Zinga.png'},
-      {'name': 'Pineapple (with coconut)', 'price': 'PKR 590', 'image': 'assets/images/pineApple.png'},
-      {'name': 'Amazon Blast', 'price': 'PKR 590', 'image': 'assets/images/Amazon.png'},
-      {'name': 'Blue Lady Colada', 'price': 'PKR 590', 'image': 'assets/images/BlueLady.png'},
-    ];
-
-    _mojitoItems = [
-      {'name': 'Blue Berry', 'price': 'PKR 450', 'image': 'assets/images/blueBerry.png'},
-      {'name': 'Blue Lagoon', 'price': 'PKR 450', 'image': 'assets/images/Blue lagon.png'},
-      {'name': 'Green Apple', 'price': 'PKR 450', 'image': 'assets/images/greenpple.png'},
-      {'name': 'Strawberry', 'price': 'PKR 450', 'image': 'assets/images/Strawberry.png'},
-      {'name': 'Watermelon', 'price': 'PKR 450', 'image': 'assets/images/WaterMellon.png'},
-      {'name': 'Passion Fruit', 'price': 'PKR 450', 'image': 'assets/images/passon.png'},
-    ];
-
-    _smoothiesItems = [
-      {'name': 'Mango', 'price': 'PKR 199', 'image': 'assets/images/MangoS.png'},
-      {'name': 'Banana', 'price': 'PKR 199', 'image': 'assets/images/BananaS.png'},
-      {'name': 'Mix Berry', 'price': 'PKR 199', 'image': 'assets/images/MixBerry.png'},
-      {'name': 'Blueberry', 'price': 'PKR 199', 'image': 'assets/images/blueBerry.png'},
-      {'name': 'Strawberry', 'price': 'PKR 199', 'image': 'assets/images/StrawBerryS.png'},
-    ];
-
-    _iceShakesItems = [
-      {'name': 'Mango', 'price': 'PKR 590', 'image': 'assets/images/MangoI.png'},
-      {'name': 'Vanilla', 'price': 'PKR 590', 'image': 'assets/images/VanalaI.png'},
-      {'name': 'Caramel', 'price': 'PKR 590', 'image': 'assets/images/CarimalI.png'},
-      {'name': 'Chocolate', 'price': 'PKR 590', 'image': 'assets/images/ChocolateI.png'},
-      {'name': 'Strawberry', 'price': 'PKR 590', 'image': 'assets/images/StrawBerryI.png'},
-      {'name': 'Special Kulfa', 'price': 'PKR 590', 'image': 'assets/images/KulfaI.png'},
-    ];
-
-    _milkShakesItems = [
-      {'name': 'Apple', 'price': 'PKR 400', 'image': 'assets/images/apples.png'},
-      {'name': 'Banana', 'price': 'PKR 400', 'image': 'assets/images/BananaShake.png'},
-      {'name': 'Seasonal', 'price': 'PKR 400', 'image': 'assets/images/Sessional.png'},
-      {'name': 'Strawberry', 'price': 'PKR 400', 'image': 'assets/images/StrawBerryS.png'},
-    ];
-
-    _softDrinksItems = [
-      {'name': 'Fresh Lime', 'price': 'PKR 250', 'image': 'assets/images/FreshLime.png'},
-      {'name': 'Mint Margarita', 'price': 'PKR 300', 'image': 'assets/images/Mint.png'},
-    ];
-
-    _dealsList.addAll([
-      DealItem(
-        id: 'deal_exclusive_1',
-        title: 'EXCLUSIVE DEALS',
-        subtitle: "You'll Love!",
-        dealPrice: 2499.0,
-        originalPrice: 3650.0,
-        badgeText: 'EXCLUSIVE DEAL',
-        imagePath: 'assets/images/image.jpg',
-        description: 'Get 1 Large Flavored Crust Pizza, 1 Special Steaming Chicken Biryani, 1 Cheesy Grilled Panini, 2 Rich Ice Shakes, and 1 Chilled Beverage Bottle at an unbeatable deal price!',
-        items: const [
-          DealComponent(name: '1x Large Flavored Crust Pizza', category: 'Pizza', quantity: '1x', icon: Icons.local_pizza_rounded),
-          DealComponent(name: '1x Special Chicken Biryani', category: 'Biryani', quantity: '1x', icon: Icons.rice_bowl_rounded),
-          DealComponent(name: '1x Cheesy Panini Sandwich', category: 'Panini', quantity: '1x', icon: Icons.lunch_dining_rounded),
-          DealComponent(name: '2x Strawberry & Vanilla Shakes', category: 'Shakes', quantity: '2x', icon: Icons.local_drink_rounded),
-          DealComponent(name: '1x 1.5L Chilled Beverage Bottle', category: 'Bottles', quantity: '1x', icon: Icons.wine_bar_rounded),
-        ],
-      ),
-      DealItem(
-        id: 'deal_family_feast',
-        title: 'FAMILY FEAST COMBO',
-        subtitle: 'Mega Food • Mega Savings',
-        dealPrice: 3299.0,
-        originalPrice: 4800.0,
-        badgeText: 'MEGA SAVINGS',
-        imagePath: 'assets/images/Special.png',
-        description: '2 Family Size Flavored Crust Pizzas, 4 Crispy Dajjaj Broast Chicken pieces, 1 Hungry Loaded Fries, and 1 Chilled 1.5L Coke Bottle.',
-        items: const [
-          DealComponent(name: '2x Family Size Pizzas', category: 'Pizza', quantity: '2x', icon: Icons.local_pizza_rounded),
-          DealComponent(name: '4x Crispy Dajjaj Broast', category: 'Broast', quantity: '4x', icon: Icons.restaurant_rounded),
-          DealComponent(name: '1x Hungry Loaded Fries', category: 'Fries', quantity: '1x', icon: Icons.fastfood_rounded),
-          DealComponent(name: '1x 1.5L Coke Bottle', category: 'Bottles', quantity: '1x', icon: Icons.wine_bar_rounded),
-        ],
-      ),
-      DealItem(
-        id: 'deal_duo_craver',
-        title: 'DUO CRAVER PACK',
-        subtitle: 'Double Flavor Feast',
-        dealPrice: 1649.0,
-        originalPrice: 2300.0,
-        badgeText: 'POPULAR',
-        imagePath: 'assets/images/beef_burger_hero.jpg',
-        description: '2 Gourmet Beef or Chicken Burgers, 1 Large Crispy Garlic Mayo Fries, and 2 Ice Cold Soft Drink cans.',
-        items: const [
-          DealComponent(name: '2x Gourmet Burgers', category: 'Burger', quantity: '2x', icon: Icons.lunch_dining_rounded),
-          DealComponent(name: '1x Garlic Mayo Fries', category: 'Fries', quantity: '1x', icon: Icons.fastfood_rounded),
-          DealComponent(name: '2x Cold Soft Drink Tins', category: 'Drinks', quantity: '2x', icon: Icons.local_drink_rounded),
-        ],
-      ),
-    ]);
+    _pizzaSubCategories = [];
+    _steakItems = [];
+    _beefBurgers = [];
+    _chickenBurgers = [];
+    _brostItems = [];
+    _pastaItems = [];
+    _paniniItems = [];
+    _appetizerItems = [];
+    _friesItems = [];
+    _beveragesItems = [];
+    _extraToppingItems = [];
+    _hotBeveragesItems = [];
+    _coldCoffeeItems = [];
+    _iceCreamFlavors = [];
+    _mocktailsItems = [];
+    _mojitoItems = [];
+    _smoothiesItems = [];
+    _iceShakesItems = [];
+    _milkShakesItems = [];
+    _softDrinksItems = [];
   }
 
   Future<void> _confirmDelete({
@@ -1744,104 +1382,34 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
              (cleanTargetName.isNotEmpty && cleanItem.contains(cleanTargetName)) ||
              (cleanItem.isNotEmpty && cleanTargetName.contains(cleanItem));
       if (!matches) return false;
-
-      // Do not duplicate pizza subcategories that are already rendered in _buildPizzaDetails
-      if (targetKey == 'pizza' || targetCat.contains('pizza')) {
-        final itemName = (item['name']?.toString() ?? '').toLowerCase();
-        final isKnownPizzaSubCat = _pizzaSubCategories.any((p) {
-          final pTitle = (p['title']?.toString() ?? '').toLowerCase();
-          return itemName.contains('classic') ||
-                 itemName.contains('modren') ||
-                 itemName.contains('modern') ||
-                 itemName.contains('special') ||
-                 pTitle == itemName;
-        });
-        if (isKnownPizzaSubCat) return false;
-      }
-
       return true;
     }).toList();
 
-    Widget builtInContent;
-    switch (category.categoryKey) {
-      case 'deals':
-        builtInContent = _buildDealsDetails(isDark, isOwnerOrManager);
-        break;
-      case 'pizza':
-        builtInContent = _buildPizzaDetails(isDark);
-        break;
-      case 'chicken-steak':
-        builtInContent = _buildSteakDetails(isDark);
-        break;
-      case 'burger':
-        builtInContent = _buildBurgerDetails(isDark);
-        break;
-      case 'dajjaj-brost':
-        builtInContent = _buildBrostDetails(isDark);
-        break;
-      case 'pasta':
-        builtInContent = _buildPastaDetails(isDark);
-        break;
-      case 'panini':
-        builtInContent = _buildPaniniDetails(isDark);
-        break;
-      case 'appetizer':
-        builtInContent = _buildAppetizersDetails(isDark);
-        break;
-      case 'fries':
-        builtInContent = _buildFriesDetails(isDark);
-        break;
-      case 'beverages':
-        builtInContent = _buildBeveragesDetails(isDark);
-        break;
-      case 'extra-topping':
-        builtInContent = _buildExtraToppingsDetails(isDark);
-        break;
-      case 'hot-beverages':
-        builtInContent = _buildHotBeveragesDetails(isDark);
-        break;
-      case 'cold-coffee':
-        builtInContent = _buildColdCoffeeDetails(isDark);
-        break;
-      case 'ice-cream':
-        builtInContent = _buildIceCreamDetails(isDark);
-        break;
-      case 'mocktails':
-        builtInContent = _buildMocktailsDetails(isDark);
-        break;
-      case 'mojito':
-        builtInContent = _buildMojitoDetails(isDark);
-        break;
-      case 'smoothies':
-        builtInContent = _buildSmoothiesDetails(isDark);
-        break;
-      case 'ice-shakes':
-        builtInContent = _buildIceShakesDetails(isDark);
-        break;
-      case 'milk-shakes':
-        builtInContent = _buildMilkShakesDetails(isDark);
-        break;
-      case 'soft-drinks':
-        builtInContent = _buildSoftDrinksDetails(isDark);
-        break;
-      default:
-        builtInContent = Center(
-          child: Text(
-            '${category.name} Selection',
-            style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary),
-          ),
-        );
+    if (category.categoryKey == 'deals') {
+      final dealsContent = _buildDealsDetails(isDark, isOwnerOrManager);
+      if (customForCategory.isEmpty) return dealsContent;
+      return Column(
+        children: [
+          dealsContent,
+          const SizedBox(height: 24),
+          _buildCustomAddedDishesSection(category.name, customForCategory, isDark),
+        ],
+      );
     }
 
-    if (customForCategory.isEmpty) return builtInContent;
+    if (customForCategory.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32.0),
+          child: Text(
+            'No items added in ${category.name} yet.',
+            style: TextStyle(color: isDark ? Colors.white70 : AppColors.textSecondary, fontSize: 15),
+          ),
+        ),
+      );
+    }
 
-    return Column(
-      children: [
-        builtInContent,
-        const SizedBox(height: 24),
-        _buildCustomAddedDishesSection(category.name, customForCategory, isDark),
-      ],
-    );
+    return _buildCustomAddedDishesSection(category.name, customForCategory, isDark);
   }
 
   // 0. Deals & Combos Details Section
@@ -5462,7 +5030,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           ? List<String>.from(item['flavorsList'])
           : [];
 
-      final hasMultipleSizes = prices.length > 1;
+      final hasMultipleSizes = prices.isNotEmpty;
       final hasFlavors = flavors.isNotEmpty;
       final pVal = item['price'] != null ? (item['price'] is num ? (item['price'] as num).toDouble().toStringAsFixed(0) : double.tryParse(item['price'].toString())?.toStringAsFixed(0) ?? '1499') : '1499';
       final pText = prices.isNotEmpty ? prices.values.first : 'PKR $pVal';

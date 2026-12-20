@@ -9,6 +9,8 @@ class LocalMenuCategories extends Table {
   TextColumn get name => text()();
   IntColumn get displayOrder => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  TextColumn get imagePath => text().withDefault(const Constant(''))();
+  TextColumn get description => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -23,6 +25,8 @@ class LocalMenuItems extends Table {
   BoolColumn get isAvailable => boolean().withDefault(const Constant(true))();
   BoolColumn get isVeg => boolean().withDefault(const Constant(false))();
   BoolColumn get isSpicy => boolean().withDefault(const Constant(false))();
+  TextColumn get imageUrl => text().withDefault(const Constant(''))();
+  TextColumn get description => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -58,6 +62,8 @@ class LocalDeals extends Table {
   TextColumn get name => text()();
   RealColumn get dealPrice => real()();
   BoolColumn get isAvailable => boolean().withDefault(const Constant(true))();
+  TextColumn get imagePath => text().withDefault(const Constant(''))();
+  TextColumn get description => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};

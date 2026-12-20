@@ -3159,6 +3159,7 @@ class _OrderMenuItem {
   final String imagePath;
   final Uint8List? imageBytes;
   final List<Map<String, dynamic>> dealComponents;
+  final List<String> flavors;
 
   const _OrderMenuItem({
     this.id,
@@ -3168,6 +3169,7 @@ class _OrderMenuItem {
     required this.imagePath,
     this.imageBytes,
     this.dealComponents = const [],
+    this.flavors = const [],
   });
 
   _OrderMenuItem copyWith({
@@ -3255,93 +3257,9 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
     return 'Regular';
   }
 
-  List<String> _categories = [
-    'All',
-    'Deals',
-    'Pizza',
-    'Steak',
-    'Burger',
-    'Brost',
-    'Pasta',
-    'Panini',
-    'Appetizer',
-    'Fries',
-    'Drinks',
-    'Topping',
-    'Hot Coffee',
-    'Cold Coffee',
-    'Dessert'
-  ];
+  List<String> _categories = ['All'];
 
-  final List<_OrderMenuItem> _menuDatabase = [
-    // Default initial seed
-    const _OrderMenuItem(name: "EXCLUSIVE DEALS (Pizza+Biryani+Panini+Shakes+Bottle)", category: 'Deals', price: 2499, imagePath: 'assets/images/image.jpg'),
-    const _OrderMenuItem(name: "Family Feast Combo Deal (2 Family Pizzas + 4 Broast + Loaded Fries + 1.5L Coke)", category: 'Deals', price: 3299, imagePath: 'assets/images/Special.png'),
-    const _OrderMenuItem(name: "Duo Craver Pack (2 Gourmet Burgers + Garlic Fries + 2 Drinks)", category: 'Deals', price: 1649, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Midnight Craving Deal (1 Large Pizza + Cheesy Panini + 2 Drinks)", category: 'Deals', price: 1999, imagePath: 'assets/images/Pizza.png'),
-    const _OrderMenuItem(name: "Student Saver Deal (1 Zinger Burger + Plain Fries + 1 Drink)", category: 'Deals', price: 749, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Classic Pizza's (Small)", category: 'Pizza', price: 849, imagePath: 'assets/images/Fajita.png'),
-    const _OrderMenuItem(name: "Classic Pizza's (Medium)", category: 'Pizza', price: 1449, imagePath: 'assets/images/Fajita.png'),
-    const _OrderMenuItem(name: "Classic Pizza's (Large)", category: 'Pizza', price: 1749, imagePath: 'assets/images/Fajita.png'),
-    const _OrderMenuItem(name: "Classic Pizza's (Family)", category: 'Pizza', price: 2349, imagePath: 'assets/images/Fajita.png'),
-    const _OrderMenuItem(name: "Modren Pizza's (Small)", category: 'Pizza', price: 849, imagePath: 'assets/images/Modern.png'),
-    const _OrderMenuItem(name: "Modren Pizza's (Medium)", category: 'Pizza', price: 1549, imagePath: 'assets/images/Modern.png'),
-    const _OrderMenuItem(name: "Modren Pizza's (Large)", category: 'Pizza', price: 1999, imagePath: 'assets/images/Modern.png'),
-    const _OrderMenuItem(name: "Modren Pizza's (Family)", category: 'Pizza', price: 2499, imagePath: 'assets/images/Modern.png'),
-    const _OrderMenuItem(name: "Special Pizza's (Medium)", category: 'Pizza', price: 1699, imagePath: 'assets/images/Special.png'),
-    const _OrderMenuItem(name: "Special Pizza's (Large)", category: 'Pizza', price: 2199, imagePath: 'assets/images/Special.png'),
-    const _OrderMenuItem(name: "Special Pizza's (Family)", category: 'Pizza', price: 2999, imagePath: 'assets/images/Special.png'),
-    const _OrderMenuItem(name: "Tarragon Chicken Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-    const _OrderMenuItem(name: "Mushroom Chicken Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-    const _OrderMenuItem(name: "Twin Chicken Steak", category: 'Steak', price: 1599, imagePath: 'assets/images/chicken_steak.png'),
-    const _OrderMenuItem(name: "Smoked BBQ Chicken Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-    const _OrderMenuItem(name: "Hot Shot Jalapeno Steak", category: 'Steak', price: 1499, imagePath: 'assets/images/chicken_steak.png'),
-    const _OrderMenuItem(name: "Beef Cheese Stuff Burger", category: 'Burger', price: 1349, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Hungry Stacker Beef Burger", category: 'Burger', price: 1349, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    const _OrderMenuItem(name: "The Smashroom Beef Burger", category: 'Burger', price: 1099, imagePath: 'assets/images/beef_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Hungry Special Chicken Burger", category: 'Burger', price: 899, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Crispy BBQ Chicken Burger", category: 'Burger', price: 999, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Zinger Burger", category: 'Burger', price: 499, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Student Burger", category: 'Burger', price: 450, imagePath: 'assets/images/chicken_burger_hero.jpg'),
-    const _OrderMenuItem(name: "Half Dajjaj Broast (with Fries)", category: 'Brost', price: 1250, imagePath: 'assets/images/broast_hero.jpg'),
-    const _OrderMenuItem(name: "Family Dajjaj Broast (with Fries)", category: 'Brost', price: 2400, imagePath: 'assets/images/broast_hero.jpg'),
-    const _OrderMenuItem(name: "Chicken Alfredo Pasta", category: 'Pasta', price: 999, imagePath: 'assets/images/pasta_hero.jpg'),
-    const _OrderMenuItem(name: "Penne Arrabiata Pasta", category: 'Pasta', price: 999, imagePath: 'assets/images/penne.png'),
-    const _OrderMenuItem(name: "Hungry Parmesan Pasta", category: 'Pasta', price: 1099, imagePath: 'assets/images/Permission.png'),
-    const _OrderMenuItem(name: "Cheesy Panini Sandwich", category: 'Panini', price: 1099, imagePath: 'assets/images/panini_hero.jpg'),
-    const _OrderMenuItem(name: "Hungry Club Panini", category: 'Panini', price: 849, imagePath: 'assets/images/panini_hero.jpg'),
-    const _OrderMenuItem(name: "Special BBQ Panini", category: 'Panini', price: 849, imagePath: 'assets/images/panini_hero.jpg'),
-    const _OrderMenuItem(name: "Chicken Nuggets (6pcs with Fries)", category: 'Appetizer', price: 399, imagePath: 'assets/images/Nuggets.png'),
-    const _OrderMenuItem(name: "Crispy Chicken Wings (6pcs)", category: 'Appetizer', price: 399, imagePath: 'assets/images/Wings.png'),
-    const _OrderMenuItem(name: "Peri-Peri Wings (6pcs)", category: 'Appetizer', price: 499, imagePath: 'assets/images/peri.png'),
-    const _OrderMenuItem(name: "Honey BBQ Wings (6pcs)", category: 'Appetizer', price: 499, imagePath: 'assets/images/Honey.png'),
-    const _OrderMenuItem(name: "Hungry Loaded Fries", category: 'Fries', price: 749, imagePath: 'assets/images/Loaded.png'),
-    const _OrderMenuItem(name: "Honey Mustard Fries", category: 'Fries', price: 449, imagePath: 'assets/images/Mustard.png'),
-    const _OrderMenuItem(name: "Garlic Mayo Fries", category: 'Fries', price: 499, imagePath: 'assets/images/Garlic.png'),
-    const _OrderMenuItem(name: "Masala Fries", category: 'Fries', price: 299, imagePath: 'assets/images/Masala.png'),
-    const _OrderMenuItem(name: "Plain Salted Fries", category: 'Fries', price: 279, imagePath: 'assets/images/Simple.png'),
-    const _OrderMenuItem(name: "Fresh Lime Drink", category: 'Drinks', price: 250, imagePath: 'assets/images/FreshLime.png'),
-    const _OrderMenuItem(name: "Mint Margarita", category: 'Drinks', price: 300, imagePath: 'assets/images/Mint.png'),
-    const _OrderMenuItem(name: "NR Coke", category: 'Drinks', price: 100, imagePath: 'assets/images/Coke.png'),
-    const _OrderMenuItem(name: "NR Sprite", category: 'Drinks', price: 100, imagePath: 'assets/images/Sprite.png'),
-    const _OrderMenuItem(name: "Coke Tin Pack", category: 'Drinks', price: 160, imagePath: 'assets/images/CokeTin.png'),
-    const _OrderMenuItem(name: "Mineral Water", category: 'Drinks', price: 80, imagePath: 'assets/images/Mineral.png'),
-    const _OrderMenuItem(name: "Extra Cheese Topping", category: 'Topping', price: 200, imagePath: 'assets/images/Cheese.png'),
-    const _OrderMenuItem(name: "Extra BBQ Sauce", category: 'Topping', price: 150, imagePath: 'assets/images/BBqSauce.png'),
-    const _OrderMenuItem(name: "Extra Garlic Mayo", category: 'Topping', price: 150, imagePath: 'assets/images/GarlicMayo.png'),
-    const _OrderMenuItem(name: "Mash Potato Side", category: 'Topping', price: 250, imagePath: 'assets/images/MeshPatato.png'),
-    const _OrderMenuItem(name: "Cappuccino Coffee", category: 'Hot Coffee', price: 599, imagePath: 'assets/images/Capachino.png'),
-    const _OrderMenuItem(name: "Espresso Double Shot", category: 'Hot Coffee', price: 750, imagePath: 'assets/images/ExpressoDouble.png'),
-    const _OrderMenuItem(name: "Strawberry Iced Latte", category: 'Cold Coffee', price: 599, imagePath: 'assets/images/Strawberry.png'),
-    const _OrderMenuItem(name: "Caramel Iced Latte", category: 'Cold Coffee', price: 599, imagePath: 'assets/images/Cerimal.png'),
-    const _OrderMenuItem(name: "Kulfa Ice Cream (Single)", category: 'Dessert', price: 199, imagePath: 'assets/images/ice_cream_hero.jpg'),
-    const _OrderMenuItem(name: "Kulfa Ice Cream (Double)", category: 'Dessert', price: 399, imagePath: 'assets/images/ice_cream_hero.jpg'),
-    const _OrderMenuItem(name: "Pina Colada Mocktail", category: 'Dessert', price: 650, imagePath: 'assets/images/pina.png'),
-    const _OrderMenuItem(name: "Blueberry Mojito", category: 'Dessert', price: 450, imagePath: 'assets/images/blueBerry.png'),
-    const _OrderMenuItem(name: "Mango Smoothie", category: 'Dessert', price: 199, imagePath: 'assets/images/MangoS.png'),
-    const _OrderMenuItem(name: "Chocolate Ice Shake", category: 'Dessert', price: 590, imagePath: 'assets/images/ChocolateI.png'),
-    const _OrderMenuItem(name: "Banana Milkshake", category: 'Dessert', price: 400, imagePath: 'assets/images/BananaShake.png'),
-  ];
+  final List<_OrderMenuItem> _menuDatabase = [];
 
   @override
   void initState() {
@@ -3393,6 +3311,90 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
   Future<void> _loadMenuAndDatabaseOrder() async {
     setState(() => _isLoadingMenu = true);
     try {
+      // Local-First: render local SQLite menu immediately if cached (<5ms)
+      if (FeatureFlags.offlineFirstEnabled) {
+        try {
+          final db = widget.ref.read(appDatabaseProvider);
+          final localCats = await db.catalogDao.getAllCategories();
+          final localItems = await db.catalogDao.getAllMenuItems();
+          final localDeals = await db.catalogDao.getAllDeals();
+          final localSizes = await db.catalogDao.getAllMenuItemSizes();
+          final localOptions = await db.catalogDao.getAllMenuItemOptions();
+
+          if (localItems.isNotEmpty || localDeals.isNotEmpty) {
+            final localLoadedItems = <_OrderMenuItem>[];
+            final localLoadedCats = <String>{'All'};
+            final localSeenKeys = <String>{'all'};
+            void addLocalCat(String raw) {
+              final t = raw.trim();
+              if (t.isEmpty) return;
+              final norm = t.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+              if (norm.isNotEmpty && localSeenKeys.add(norm)) localLoadedCats.add(t);
+            }
+
+            if (localDeals.isNotEmpty) {
+              addLocalCat('Deals');
+              for (final d in localDeals) {
+                localLoadedItems.add(_OrderMenuItem(
+                  id: d.id,
+                  name: d.name,
+                  category: 'Deals',
+                  price: d.dealPrice,
+                  imagePath: d.imagePath.isNotEmpty ? d.imagePath : 'assets/images/image.jpg',
+                ));
+              }
+            }
+            for (final c in localCats) {
+              addLocalCat(c.name);
+            }
+            for (final i in localItems) {
+              final matchedCat = localCats.cast<dynamic>().firstWhere(
+                (c) => c.id == i.categoryId || c.name.toLowerCase() == i.categoryId.toLowerCase(),
+                orElse: () => null,
+              );
+              final catName = matchedCat != null ? matchedCat.name : i.categoryId;
+              addLocalCat(catName);
+              final itemFlavors = localOptions
+                  .where((o) => o.menuItemId == i.id && o.optionName.isNotEmpty)
+                  .map((o) => o.optionName)
+                  .toList();
+              final itemSizes = localSizes.where((s) => s.menuItemId == i.id).toList();
+              if (itemSizes.isNotEmpty) {
+                for (final s in itemSizes) {
+                  final sPrice = (i.basePrice * s.priceMultiplier).roundToDouble();
+                  localLoadedItems.add(_OrderMenuItem(
+                    id: i.id,
+                    name: '${i.name} (${s.sizeName})',
+                    category: catName,
+                    price: sPrice,
+                    imagePath: i.imageUrl,
+                    flavors: itemFlavors,
+                  ));
+                }
+              } else {
+                localLoadedItems.add(_OrderMenuItem(
+                  id: i.id,
+                  name: i.name,
+                  category: catName,
+                  price: i.basePrice,
+                  imagePath: i.imageUrl,
+                  flavors: itemFlavors,
+                ));
+              }
+            }
+            if (mounted && localLoadedItems.isNotEmpty) {
+              setState(() {
+                _menuDatabase
+                  ..clear()
+                  ..addAll(localLoadedItems);
+                if (localLoadedCats.length > 1) _categories = localLoadedCats.toList();
+                _isLoadingMenu = false;
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
       List<dynamic> dbCategories = [];
       List<dynamic> dbItems = [];
       List<dynamic> dbDeals = [];
@@ -3402,12 +3404,16 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
         final results = await Future.wait([
           menuApi.listCategories(),
           menuApi.listItems(),
-          menuApi.listDeals(),
+          menuApi.listDeals().catchError((_) => <Map<String, dynamic>>[]),
         ]);
         dbCategories = results[0];
         dbItems = results[1];
         dbDeals = results[2];
       } catch (err) {
+        if (_menuDatabase.isNotEmpty) {
+          if (mounted) setState(() => _isLoadingMenu = false);
+          return;
+        }
         if (FeatureFlags.offlineFirstEnabled) {
           final db = widget.ref.read(appDatabaseProvider);
           final localCats = await db.catalogDao.getAllCategories();
@@ -3434,10 +3440,19 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
 
       final List<_OrderMenuItem> loadedItems = [];
       final Set<String> loadedCategories = {'All'};
+      final Set<String> seenCategoryKeys = {'all'};
+      void addCategoryUnique(String raw) {
+        final trimmed = raw.trim();
+        if (trimmed.isEmpty) return;
+        final normalized = trimmed.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+        if (normalized.isNotEmpty && seenCategoryKeys.add(normalized)) {
+          loadedCategories.add(trimmed);
+        }
+      }
 
       // 1. Add Deals from Database
       if (dbDeals.isNotEmpty) {
-        loadedCategories.add('Deals');
+        addCategoryUnique('Deals');
         for (final deal in dbDeals) {
           final title = deal['title']?.toString().trim() ?? '';
           if (title.isEmpty) continue;
@@ -3476,16 +3491,22 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
       // 2. Add Categories from Database
       for (final cat in dbCategories) {
         final catName = cat['name']?.toString().trim() ?? '';
-        if (catName.isNotEmpty) {
-          loadedCategories.add(catName);
-        }
+        addCategoryUnique(catName);
       }
 
       // 3. Add Items from Database
+      final sizedItemNames = dbItems
+          .where((it) => it['sizes'] is List && (it['sizes'] as List).isNotEmpty)
+          .map((it) => (it['name']?.toString().trim() ?? '').toLowerCase())
+          .where((n) => n.isNotEmpty)
+          .toSet();
+
       for (final item in dbItems) {
         final itemId = item['id']?.toString();
         final itemName = item['name']?.toString().trim() ?? '';
         if (itemName.isEmpty) continue;
+        final hasSizes = item['sizes'] is List && (item['sizes'] as List).isNotEmpty;
+        if (!hasSizes && sizedItemNames.contains(itemName.toLowerCase())) continue;
 
         final catName = item['category'] is Map
             ? (item['category']['name']?.toString().trim() ?? 'General')
@@ -3525,7 +3546,14 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
           } catch (_) {}
         }
 
-        loadedCategories.add(catName);
+        addCategoryUnique(catName);
+
+        final List<String> dbFlavors = (item['options'] is List)
+            ? (item['options'] as List)
+                .map((o) => o['option_name']?.toString().trim() ?? '')
+                .where((n) => n.isNotEmpty)
+                .toList()
+            : const <String>[];
 
         // Check if item has sizes
         if (item['sizes'] is List && (item['sizes'] as List).isNotEmpty) {
@@ -3541,6 +3569,7 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
                 price: sizePrice,
                 imagePath: imgUrl,
                 imageBytes: itemBytes,
+                flavors: dbFlavors,
               ));
             }
           }
@@ -3552,6 +3581,7 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
             price: basePrice,
             imagePath: imgUrl,
             imageBytes: itemBytes,
+            flavors: dbFlavors,
           ));
         }
       }
@@ -3785,7 +3815,9 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
         );
       }
     } else {
-      final flavors = MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
+      final flavors = item.flavors.isNotEmpty
+          ? item.flavors
+          : MenuFlavorRegistry.getFlavorsForItem(item.name, category: item.category);
       if (flavors.isNotEmpty) {
         final selectedFlavor = await QuickFlavorSelectionDialog.show(
           context,
@@ -3797,11 +3829,13 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
 
         final formattedName = MenuFlavorRegistry.formatItemWithFlavor(item.name, selectedFlavor);
         effectiveItem = _OrderMenuItem(
+          id: item.id,
           name: formattedName,
           category: item.category,
           price: item.price,
           imagePath: item.imagePath,
           imageBytes: item.imageBytes,
+          flavors: item.flavors,
         );
       }
     }

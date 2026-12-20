@@ -38,9 +38,9 @@ class ApiConfig {
     // return localSocketUrl;
   }
 
-  /// Default network timeout duration
-  static const Duration requestTimeout = Duration(seconds: 15);
-  static const Duration connectTimeout = Duration(seconds: 10);
+  /// Default network timeout duration (45s to accommodate large base64 menu image payloads)
+  static const Duration requestTimeout = Duration(seconds: 45);
+  static const Duration connectTimeout = Duration(seconds: 15);
 
   /// Helper to get target URL for different environments
   static String getBaseUrlForEnvironment({String env = 'dev'}) {

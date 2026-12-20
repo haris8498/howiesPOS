@@ -6969,8 +6969,39 @@ class $LocalMenuCategoriesTable extends LocalMenuCategories
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, displayOrder, isActive];
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    displayOrder,
+    isActive,
+    imagePath,
+    description,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -7011,6 +7042,21 @@ class $LocalMenuCategoriesTable extends LocalMenuCategories
         isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7036,6 +7082,14 @@ class $LocalMenuCategoriesTable extends LocalMenuCategories
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
       )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
     );
   }
 
@@ -7051,11 +7105,15 @@ class LocalMenuCategory extends DataClass
   final String name;
   final int displayOrder;
   final bool isActive;
+  final String imagePath;
+  final String description;
   const LocalMenuCategory({
     required this.id,
     required this.name,
     required this.displayOrder,
     required this.isActive,
+    required this.imagePath,
+    required this.description,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7064,6 +7122,8 @@ class LocalMenuCategory extends DataClass
     map['name'] = Variable<String>(name);
     map['display_order'] = Variable<int>(displayOrder);
     map['is_active'] = Variable<bool>(isActive);
+    map['image_path'] = Variable<String>(imagePath);
+    map['description'] = Variable<String>(description);
     return map;
   }
 
@@ -7073,6 +7133,8 @@ class LocalMenuCategory extends DataClass
       name: Value(name),
       displayOrder: Value(displayOrder),
       isActive: Value(isActive),
+      imagePath: Value(imagePath),
+      description: Value(description),
     );
   }
 
@@ -7086,6 +7148,8 @@ class LocalMenuCategory extends DataClass
       name: serializer.fromJson<String>(json['name']),
       displayOrder: serializer.fromJson<int>(json['displayOrder']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      imagePath: serializer.fromJson<String>(json['imagePath']),
+      description: serializer.fromJson<String>(json['description']),
     );
   }
   @override
@@ -7096,6 +7160,8 @@ class LocalMenuCategory extends DataClass
       'name': serializer.toJson<String>(name),
       'displayOrder': serializer.toJson<int>(displayOrder),
       'isActive': serializer.toJson<bool>(isActive),
+      'imagePath': serializer.toJson<String>(imagePath),
+      'description': serializer.toJson<String>(description),
     };
   }
 
@@ -7104,11 +7170,15 @@ class LocalMenuCategory extends DataClass
     String? name,
     int? displayOrder,
     bool? isActive,
+    String? imagePath,
+    String? description,
   }) => LocalMenuCategory(
     id: id ?? this.id,
     name: name ?? this.name,
     displayOrder: displayOrder ?? this.displayOrder,
     isActive: isActive ?? this.isActive,
+    imagePath: imagePath ?? this.imagePath,
+    description: description ?? this.description,
   );
   LocalMenuCategory copyWithCompanion(LocalMenuCategoriesCompanion data) {
     return LocalMenuCategory(
@@ -7118,6 +7188,10 @@ class LocalMenuCategory extends DataClass
           ? data.displayOrder.value
           : this.displayOrder,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
     );
   }
 
@@ -7127,13 +7201,16 @@ class LocalMenuCategory extends DataClass
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('displayOrder: $displayOrder, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('description: $description')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, displayOrder, isActive);
+  int get hashCode =>
+      Object.hash(id, name, displayOrder, isActive, imagePath, description);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7141,7 +7218,9 @@ class LocalMenuCategory extends DataClass
           other.id == this.id &&
           other.name == this.name &&
           other.displayOrder == this.displayOrder &&
-          other.isActive == this.isActive);
+          other.isActive == this.isActive &&
+          other.imagePath == this.imagePath &&
+          other.description == this.description);
 }
 
 class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
@@ -7149,12 +7228,16 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
   final Value<String> name;
   final Value<int> displayOrder;
   final Value<bool> isActive;
+  final Value<String> imagePath;
+  final Value<String> description;
   final Value<int> rowid;
   const LocalMenuCategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.displayOrder = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.description = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalMenuCategoriesCompanion.insert({
@@ -7162,6 +7245,8 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
     required String name,
     this.displayOrder = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.description = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -7170,6 +7255,8 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
     Expression<String>? name,
     Expression<int>? displayOrder,
     Expression<bool>? isActive,
+    Expression<String>? imagePath,
+    Expression<String>? description,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7177,6 +7264,8 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
       if (name != null) 'name': name,
       if (displayOrder != null) 'display_order': displayOrder,
       if (isActive != null) 'is_active': isActive,
+      if (imagePath != null) 'image_path': imagePath,
+      if (description != null) 'description': description,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7186,6 +7275,8 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
     Value<String>? name,
     Value<int>? displayOrder,
     Value<bool>? isActive,
+    Value<String>? imagePath,
+    Value<String>? description,
     Value<int>? rowid,
   }) {
     return LocalMenuCategoriesCompanion(
@@ -7193,6 +7284,8 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
       name: name ?? this.name,
       displayOrder: displayOrder ?? this.displayOrder,
       isActive: isActive ?? this.isActive,
+      imagePath: imagePath ?? this.imagePath,
+      description: description ?? this.description,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7212,6 +7305,12 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7225,6 +7324,8 @@ class LocalMenuCategoriesCompanion extends UpdateCompanion<LocalMenuCategory> {
           ..write('name: $name, ')
           ..write('displayOrder: $displayOrder, ')
           ..write('isActive: $isActive, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('description: $description, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7320,6 +7421,30 @@ class $LocalMenuItemsTable extends LocalMenuItems
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
+    'imageUrl',
+  );
+  @override
+  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
+    'image_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7329,6 +7454,8 @@ class $LocalMenuItemsTable extends LocalMenuItems
     isAvailable,
     isVeg,
     isSpicy,
+    imageUrl,
+    description,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7392,6 +7519,21 @@ class $LocalMenuItemsTable extends LocalMenuItems
         isSpicy.isAcceptableOrUnknown(data['is_spicy']!, _isSpicyMeta),
       );
     }
+    if (data.containsKey('image_url')) {
+      context.handle(
+        _imageUrlMeta,
+        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7429,6 +7571,14 @@ class $LocalMenuItemsTable extends LocalMenuItems
         DriftSqlType.bool,
         data['${effectivePrefix}is_spicy'],
       )!,
+      imageUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_url'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
     );
   }
 
@@ -7446,6 +7596,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
   final bool isAvailable;
   final bool isVeg;
   final bool isSpicy;
+  final String imageUrl;
+  final String description;
   const LocalMenuItem({
     required this.id,
     required this.categoryId,
@@ -7454,6 +7606,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
     required this.isAvailable,
     required this.isVeg,
     required this.isSpicy,
+    required this.imageUrl,
+    required this.description,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7465,6 +7619,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
     map['is_available'] = Variable<bool>(isAvailable);
     map['is_veg'] = Variable<bool>(isVeg);
     map['is_spicy'] = Variable<bool>(isSpicy);
+    map['image_url'] = Variable<String>(imageUrl);
+    map['description'] = Variable<String>(description);
     return map;
   }
 
@@ -7477,6 +7633,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
       isAvailable: Value(isAvailable),
       isVeg: Value(isVeg),
       isSpicy: Value(isSpicy),
+      imageUrl: Value(imageUrl),
+      description: Value(description),
     );
   }
 
@@ -7493,6 +7651,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
       isAvailable: serializer.fromJson<bool>(json['isAvailable']),
       isVeg: serializer.fromJson<bool>(json['isVeg']),
       isSpicy: serializer.fromJson<bool>(json['isSpicy']),
+      imageUrl: serializer.fromJson<String>(json['imageUrl']),
+      description: serializer.fromJson<String>(json['description']),
     );
   }
   @override
@@ -7506,6 +7666,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
       'isAvailable': serializer.toJson<bool>(isAvailable),
       'isVeg': serializer.toJson<bool>(isVeg),
       'isSpicy': serializer.toJson<bool>(isSpicy),
+      'imageUrl': serializer.toJson<String>(imageUrl),
+      'description': serializer.toJson<String>(description),
     };
   }
 
@@ -7517,6 +7679,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
     bool? isAvailable,
     bool? isVeg,
     bool? isSpicy,
+    String? imageUrl,
+    String? description,
   }) => LocalMenuItem(
     id: id ?? this.id,
     categoryId: categoryId ?? this.categoryId,
@@ -7525,6 +7689,8 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
     isAvailable: isAvailable ?? this.isAvailable,
     isVeg: isVeg ?? this.isVeg,
     isSpicy: isSpicy ?? this.isSpicy,
+    imageUrl: imageUrl ?? this.imageUrl,
+    description: description ?? this.description,
   );
   LocalMenuItem copyWithCompanion(LocalMenuItemsCompanion data) {
     return LocalMenuItem(
@@ -7539,6 +7705,10 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
           : this.isAvailable,
       isVeg: data.isVeg.present ? data.isVeg.value : this.isVeg,
       isSpicy: data.isSpicy.present ? data.isSpicy.value : this.isSpicy,
+      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
     );
   }
 
@@ -7551,14 +7721,25 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
           ..write('basePrice: $basePrice, ')
           ..write('isAvailable: $isAvailable, ')
           ..write('isVeg: $isVeg, ')
-          ..write('isSpicy: $isSpicy')
+          ..write('isSpicy: $isSpicy, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('description: $description')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, categoryId, name, basePrice, isAvailable, isVeg, isSpicy);
+  int get hashCode => Object.hash(
+    id,
+    categoryId,
+    name,
+    basePrice,
+    isAvailable,
+    isVeg,
+    isSpicy,
+    imageUrl,
+    description,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7569,7 +7750,9 @@ class LocalMenuItem extends DataClass implements Insertable<LocalMenuItem> {
           other.basePrice == this.basePrice &&
           other.isAvailable == this.isAvailable &&
           other.isVeg == this.isVeg &&
-          other.isSpicy == this.isSpicy);
+          other.isSpicy == this.isSpicy &&
+          other.imageUrl == this.imageUrl &&
+          other.description == this.description);
 }
 
 class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
@@ -7580,6 +7763,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
   final Value<bool> isAvailable;
   final Value<bool> isVeg;
   final Value<bool> isSpicy;
+  final Value<String> imageUrl;
+  final Value<String> description;
   final Value<int> rowid;
   const LocalMenuItemsCompanion({
     this.id = const Value.absent(),
@@ -7589,6 +7774,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
     this.isAvailable = const Value.absent(),
     this.isVeg = const Value.absent(),
     this.isSpicy = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.description = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalMenuItemsCompanion.insert({
@@ -7599,6 +7786,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
     this.isAvailable = const Value.absent(),
     this.isVeg = const Value.absent(),
     this.isSpicy = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.description = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        categoryId = Value(categoryId),
@@ -7612,6 +7801,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
     Expression<bool>? isAvailable,
     Expression<bool>? isVeg,
     Expression<bool>? isSpicy,
+    Expression<String>? imageUrl,
+    Expression<String>? description,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7622,6 +7813,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
       if (isAvailable != null) 'is_available': isAvailable,
       if (isVeg != null) 'is_veg': isVeg,
       if (isSpicy != null) 'is_spicy': isSpicy,
+      if (imageUrl != null) 'image_url': imageUrl,
+      if (description != null) 'description': description,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7634,6 +7827,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
     Value<bool>? isAvailable,
     Value<bool>? isVeg,
     Value<bool>? isSpicy,
+    Value<String>? imageUrl,
+    Value<String>? description,
     Value<int>? rowid,
   }) {
     return LocalMenuItemsCompanion(
@@ -7644,6 +7839,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
       isAvailable: isAvailable ?? this.isAvailable,
       isVeg: isVeg ?? this.isVeg,
       isSpicy: isSpicy ?? this.isSpicy,
+      imageUrl: imageUrl ?? this.imageUrl,
+      description: description ?? this.description,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7672,6 +7869,12 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
     if (isSpicy.present) {
       map['is_spicy'] = Variable<bool>(isSpicy.value);
     }
+    if (imageUrl.present) {
+      map['image_url'] = Variable<String>(imageUrl.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7688,6 +7891,8 @@ class LocalMenuItemsCompanion extends UpdateCompanion<LocalMenuItem> {
           ..write('isAvailable: $isAvailable, ')
           ..write('isVeg: $isVeg, ')
           ..write('isSpicy: $isSpicy, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('description: $description, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8498,8 +8703,39 @@ class $LocalDealsTable extends LocalDeals
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, dealPrice, isAvailable];
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    dealPrice,
+    isAvailable,
+    imagePath,
+    description,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8542,6 +8778,21 @@ class $LocalDealsTable extends LocalDeals
         ),
       );
     }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -8567,6 +8818,14 @@ class $LocalDealsTable extends LocalDeals
         DriftSqlType.bool,
         data['${effectivePrefix}is_available'],
       )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
     );
   }
 
@@ -8581,11 +8840,15 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
   final String name;
   final double dealPrice;
   final bool isAvailable;
+  final String imagePath;
+  final String description;
   const LocalDeal({
     required this.id,
     required this.name,
     required this.dealPrice,
     required this.isAvailable,
+    required this.imagePath,
+    required this.description,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8594,6 +8857,8 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
     map['name'] = Variable<String>(name);
     map['deal_price'] = Variable<double>(dealPrice);
     map['is_available'] = Variable<bool>(isAvailable);
+    map['image_path'] = Variable<String>(imagePath);
+    map['description'] = Variable<String>(description);
     return map;
   }
 
@@ -8603,6 +8868,8 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
       name: Value(name),
       dealPrice: Value(dealPrice),
       isAvailable: Value(isAvailable),
+      imagePath: Value(imagePath),
+      description: Value(description),
     );
   }
 
@@ -8616,6 +8883,8 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
       name: serializer.fromJson<String>(json['name']),
       dealPrice: serializer.fromJson<double>(json['dealPrice']),
       isAvailable: serializer.fromJson<bool>(json['isAvailable']),
+      imagePath: serializer.fromJson<String>(json['imagePath']),
+      description: serializer.fromJson<String>(json['description']),
     );
   }
   @override
@@ -8626,6 +8895,8 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
       'name': serializer.toJson<String>(name),
       'dealPrice': serializer.toJson<double>(dealPrice),
       'isAvailable': serializer.toJson<bool>(isAvailable),
+      'imagePath': serializer.toJson<String>(imagePath),
+      'description': serializer.toJson<String>(description),
     };
   }
 
@@ -8634,11 +8905,15 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
     String? name,
     double? dealPrice,
     bool? isAvailable,
+    String? imagePath,
+    String? description,
   }) => LocalDeal(
     id: id ?? this.id,
     name: name ?? this.name,
     dealPrice: dealPrice ?? this.dealPrice,
     isAvailable: isAvailable ?? this.isAvailable,
+    imagePath: imagePath ?? this.imagePath,
+    description: description ?? this.description,
   );
   LocalDeal copyWithCompanion(LocalDealsCompanion data) {
     return LocalDeal(
@@ -8648,6 +8923,10 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
       isAvailable: data.isAvailable.present
           ? data.isAvailable.value
           : this.isAvailable,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
     );
   }
 
@@ -8657,13 +8936,16 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('dealPrice: $dealPrice, ')
-          ..write('isAvailable: $isAvailable')
+          ..write('isAvailable: $isAvailable, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('description: $description')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, dealPrice, isAvailable);
+  int get hashCode =>
+      Object.hash(id, name, dealPrice, isAvailable, imagePath, description);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8671,7 +8953,9 @@ class LocalDeal extends DataClass implements Insertable<LocalDeal> {
           other.id == this.id &&
           other.name == this.name &&
           other.dealPrice == this.dealPrice &&
-          other.isAvailable == this.isAvailable);
+          other.isAvailable == this.isAvailable &&
+          other.imagePath == this.imagePath &&
+          other.description == this.description);
 }
 
 class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
@@ -8679,12 +8963,16 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
   final Value<String> name;
   final Value<double> dealPrice;
   final Value<bool> isAvailable;
+  final Value<String> imagePath;
+  final Value<String> description;
   final Value<int> rowid;
   const LocalDealsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.dealPrice = const Value.absent(),
     this.isAvailable = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.description = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalDealsCompanion.insert({
@@ -8692,6 +8980,8 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
     required String name,
     required double dealPrice,
     this.isAvailable = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.description = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -8701,6 +8991,8 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
     Expression<String>? name,
     Expression<double>? dealPrice,
     Expression<bool>? isAvailable,
+    Expression<String>? imagePath,
+    Expression<String>? description,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8708,6 +9000,8 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
       if (name != null) 'name': name,
       if (dealPrice != null) 'deal_price': dealPrice,
       if (isAvailable != null) 'is_available': isAvailable,
+      if (imagePath != null) 'image_path': imagePath,
+      if (description != null) 'description': description,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8717,6 +9011,8 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
     Value<String>? name,
     Value<double>? dealPrice,
     Value<bool>? isAvailable,
+    Value<String>? imagePath,
+    Value<String>? description,
     Value<int>? rowid,
   }) {
     return LocalDealsCompanion(
@@ -8724,6 +9020,8 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
       name: name ?? this.name,
       dealPrice: dealPrice ?? this.dealPrice,
       isAvailable: isAvailable ?? this.isAvailable,
+      imagePath: imagePath ?? this.imagePath,
+      description: description ?? this.description,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8743,6 +9041,12 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
     if (isAvailable.present) {
       map['is_available'] = Variable<bool>(isAvailable.value);
     }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8756,6 +9060,8 @@ class LocalDealsCompanion extends UpdateCompanion<LocalDeal> {
           ..write('name: $name, ')
           ..write('dealPrice: $dealPrice, ')
           ..write('isAvailable: $isAvailable, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('description: $description, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15095,6 +15401,8 @@ typedef $$LocalMenuCategoriesTableCreateCompanionBuilder =
       required String name,
       Value<int> displayOrder,
       Value<bool> isActive,
+      Value<String> imagePath,
+      Value<String> description,
       Value<int> rowid,
     });
 typedef $$LocalMenuCategoriesTableUpdateCompanionBuilder =
@@ -15103,6 +15411,8 @@ typedef $$LocalMenuCategoriesTableUpdateCompanionBuilder =
       Value<String> name,
       Value<int> displayOrder,
       Value<bool> isActive,
+      Value<String> imagePath,
+      Value<String> description,
       Value<int> rowid,
     });
 
@@ -15132,6 +15442,16 @@ class $$LocalMenuCategoriesTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
     column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -15164,6 +15484,16 @@ class $$LocalMenuCategoriesTableOrderingComposer
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalMenuCategoriesTableAnnotationComposer
@@ -15188,6 +15518,14 @@ class $$LocalMenuCategoriesTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalMenuCategoriesTableTableManager
@@ -15237,12 +15575,16 @@ class $$LocalMenuCategoriesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<int> displayOrder = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<String> imagePath = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalMenuCategoriesCompanion(
                 id: id,
                 name: name,
                 displayOrder: displayOrder,
                 isActive: isActive,
+                imagePath: imagePath,
+                description: description,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15251,12 +15593,16 @@ class $$LocalMenuCategoriesTableTableManager
                 required String name,
                 Value<int> displayOrder = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<String> imagePath = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalMenuCategoriesCompanion.insert(
                 id: id,
                 name: name,
                 displayOrder: displayOrder,
                 isActive: isActive,
+                imagePath: imagePath,
+                description: description,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -15308,6 +15654,8 @@ typedef $$LocalMenuItemsTableCreateCompanionBuilder =
       Value<bool> isAvailable,
       Value<bool> isVeg,
       Value<bool> isSpicy,
+      Value<String> imageUrl,
+      Value<String> description,
       Value<int> rowid,
     });
 typedef $$LocalMenuItemsTableUpdateCompanionBuilder =
@@ -15319,6 +15667,8 @@ typedef $$LocalMenuItemsTableUpdateCompanionBuilder =
       Value<bool> isAvailable,
       Value<bool> isVeg,
       Value<bool> isSpicy,
+      Value<String> imageUrl,
+      Value<String> description,
       Value<int> rowid,
     });
 
@@ -15422,6 +15772,16 @@ class $$LocalMenuItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> localMenuItemSizesRefs(
     Expression<bool> Function($$LocalMenuItemSizesTableFilterComposer f) f,
   ) {
@@ -15516,6 +15876,16 @@ class $$LocalMenuItemsTableOrderingComposer
     column: $table.isSpicy,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalMenuItemsTableAnnotationComposer
@@ -15551,6 +15921,14 @@ class $$LocalMenuItemsTableAnnotationComposer
 
   GeneratedColumn<bool> get isSpicy =>
       $composableBuilder(column: $table.isSpicy, builder: (column) => column);
+
+  GeneratedColumn<String> get imageUrl =>
+      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   Expression<T> localMenuItemSizesRefs<T extends Object>(
     Expression<T> Function($$LocalMenuItemSizesTableAnnotationComposer a) f,
@@ -15645,6 +16023,8 @@ class $$LocalMenuItemsTableTableManager
                 Value<bool> isAvailable = const Value.absent(),
                 Value<bool> isVeg = const Value.absent(),
                 Value<bool> isSpicy = const Value.absent(),
+                Value<String> imageUrl = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalMenuItemsCompanion(
                 id: id,
@@ -15654,6 +16034,8 @@ class $$LocalMenuItemsTableTableManager
                 isAvailable: isAvailable,
                 isVeg: isVeg,
                 isSpicy: isSpicy,
+                imageUrl: imageUrl,
+                description: description,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15665,6 +16047,8 @@ class $$LocalMenuItemsTableTableManager
                 Value<bool> isAvailable = const Value.absent(),
                 Value<bool> isVeg = const Value.absent(),
                 Value<bool> isSpicy = const Value.absent(),
+                Value<String> imageUrl = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalMenuItemsCompanion.insert(
                 id: id,
@@ -15674,6 +16058,8 @@ class $$LocalMenuItemsTableTableManager
                 isAvailable: isAvailable,
                 isVeg: isVeg,
                 isSpicy: isSpicy,
+                imageUrl: imageUrl,
+                description: description,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -16453,6 +16839,8 @@ typedef $$LocalDealsTableCreateCompanionBuilder =
       required String name,
       required double dealPrice,
       Value<bool> isAvailable,
+      Value<String> imagePath,
+      Value<String> description,
       Value<int> rowid,
     });
 typedef $$LocalDealsTableUpdateCompanionBuilder =
@@ -16461,6 +16849,8 @@ typedef $$LocalDealsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<double> dealPrice,
       Value<bool> isAvailable,
+      Value<String> imagePath,
+      Value<String> description,
       Value<int> rowid,
     });
 
@@ -16522,6 +16912,16 @@ class $$LocalDealsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> localDealComponentsRefs(
     Expression<bool> Function($$LocalDealComponentsTableFilterComposer f) f,
   ) {
@@ -16576,6 +16976,16 @@ class $$LocalDealsTableOrderingComposer
     column: $table.isAvailable,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalDealsTableAnnotationComposer
@@ -16598,6 +17008,14 @@ class $$LocalDealsTableAnnotationComposer
 
   GeneratedColumn<bool> get isAvailable => $composableBuilder(
     column: $table.isAvailable,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => column,
   );
 
@@ -16660,12 +17078,16 @@ class $$LocalDealsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<double> dealPrice = const Value.absent(),
                 Value<bool> isAvailable = const Value.absent(),
+                Value<String> imagePath = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalDealsCompanion(
                 id: id,
                 name: name,
                 dealPrice: dealPrice,
                 isAvailable: isAvailable,
+                imagePath: imagePath,
+                description: description,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -16674,12 +17096,16 @@ class $$LocalDealsTableTableManager
                 required String name,
                 required double dealPrice,
                 Value<bool> isAvailable = const Value.absent(),
+                Value<String> imagePath = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalDealsCompanion.insert(
                 id: id,
                 name: name,
                 dealPrice: dealPrice,
                 isAvailable: isAvailable,
+                imagePath: imagePath,
+                description: description,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

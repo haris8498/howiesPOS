@@ -271,7 +271,10 @@ class PosNotifier extends StateNotifier<PosState> {
 
       // 2. Load Items & Deals from Database
       final itemsJson = await _menuApiService.listItems();
-      final dealsJson = await _menuApiService.listDeals();
+      final dealsJson = await _menuApiService.listDeals().catchError((e) {
+        debugPrint('⚠️ [PosNotifier] listDeals failed (continuing with categories & items): $e');
+        return <Map<String, dynamic>>[];
+      });
       List<MenuItem> items = [];
       if (itemsJson.isNotEmpty) {
         items.addAll(itemsJson.map((j) => MenuItem.fromBackendJson(j)));
@@ -304,6 +307,8 @@ class PosNotifier extends StateNotifier<PosState> {
               name: Value(c['name']?.toString() ?? ''),
               displayOrder: Value((c['display_order'] as num?)?.toInt() ?? 0),
               isActive: Value(c['is_active'] != false),
+              imagePath: Value(c['image_path']?.toString() ?? ''),
+              description: Value(c['description']?.toString() ?? ''),
             )).toList());
           }
           if (items.isNotEmpty) {
@@ -315,7 +320,56 @@ class PosNotifier extends StateNotifier<PosState> {
               isAvailable: Value(i.isAvailable),
               isVeg: Value(i.isVeg),
               isSpicy: Value(i.isSpicy),
+              imageUrl: Value(i.imageUrl),
+              description: Value(i.description),
             )).toList());
+          }
+          if (itemsJson.isNotEmpty) {
+            final sizeCompanions = <LocalMenuItemSizesCompanion>[];
+            final optCompanions = <LocalMenuItemOptionsCompanion>[];
+            for (final raw in itemsJson) {
+              final itemId = raw['id']?.toString() ?? '';
+              if (itemId.isEmpty) continue;
+              final basePrice = double.tryParse(raw['base_price']?.toString() ?? '0') ?? 0.0;
+              if (raw['sizes'] is List) {
+                for (int idx = 0; idx < (raw['sizes'] as List).length; idx++) {
+                  final s = (raw['sizes'] as List)[idx];
+                  final sName = s['size_name']?.toString() ?? '';
+                  if (sName.isEmpty) continue;
+                  final sPrice = double.tryParse(s['price']?.toString() ?? '') ?? basePrice;
+                  final multiplier = basePrice > 0 ? (sPrice / basePrice) : 1.0;
+                  final sId = s['id']?.toString() ?? '${itemId}_size_$idx';
+                  sizeCompanions.add(LocalMenuItemSizesCompanion(
+                    id: Value(sId),
+                    menuItemId: Value(itemId),
+                    sizeName: Value(sName),
+                    priceMultiplier: Value(multiplier),
+                    isDefault: Value(idx == 0),
+                  ));
+                }
+              }
+              if (raw['options'] is List) {
+                for (int idx = 0; idx < (raw['options'] as List).length; idx++) {
+                  final o = (raw['options'] as List)[idx];
+                  final oName = o['option_name']?.toString() ?? '';
+                  if (oName.isEmpty) continue;
+                  final oId = o['id']?.toString() ?? '${itemId}_opt_$idx';
+                  optCompanions.add(LocalMenuItemOptionsCompanion(
+                    id: Value(oId),
+                    menuItemId: Value(itemId),
+                    groupName: Value(o['option_type']?.toString() ?? 'flavor'),
+                    optionName: Value(oName),
+                    additionalPrice: Value(double.tryParse(o['additional_price']?.toString() ?? '0') ?? 0.0),
+                  ));
+                }
+              }
+            }
+            if (sizeCompanions.isNotEmpty) {
+              await db.catalogDao.upsertMenuItemSizes(sizeCompanions);
+            }
+            if (optCompanions.isNotEmpty) {
+              await db.catalogDao.upsertMenuItemOptions(optCompanions);
+            }
           }
         }
       } catch (_) {}
@@ -565,6 +619,8 @@ class PosNotifier extends StateNotifier<PosState> {
             name: Value(name),
             displayOrder: const Value(0),
             isActive: const Value(true),
+            imagePath: Value(imagePath ?? ''),
+            description: Value(description ?? ''),
           ),
         ]);
       }
@@ -635,8 +691,48 @@ class PosNotifier extends StateNotifier<PosState> {
             isAvailable: Value(newItem.isAvailable),
             isVeg: Value(newItem.isVeg),
             isSpicy: Value(newItem.isSpicy),
+            imageUrl: Value(newItem.imageUrl),
+            description: Value(newItem.description),
           ),
         ]);
+        if (sizes != null && sizes.isNotEmpty) {
+          final sizeCompanions = <LocalMenuItemSizesCompanion>[];
+          for (int i = 0; i < sizes.length; i++) {
+            final s = sizes[i];
+            final sName = s['size_name']?.toString() ?? '';
+            if (sName.isEmpty) continue;
+            final sPrice = double.tryParse(s['price']?.toString() ?? '') ?? newItem.basePrice;
+            final multiplier = newItem.basePrice > 0 ? (sPrice / newItem.basePrice) : 1.0;
+            sizeCompanions.add(LocalMenuItemSizesCompanion(
+              id: Value('${newItem.id}_size_$i'),
+              menuItemId: Value(newItem.id),
+              sizeName: Value(sName),
+              priceMultiplier: Value(multiplier),
+              isDefault: Value(i == 0),
+            ));
+          }
+          if (sizeCompanions.isNotEmpty) {
+            await db.catalogDao.upsertMenuItemSizes(sizeCompanions);
+          }
+        }
+        if (options != null && options.isNotEmpty) {
+          final optCompanions = <LocalMenuItemOptionsCompanion>[];
+          for (int i = 0; i < options.length; i++) {
+            final o = options[i];
+            final oName = o['option_name']?.toString() ?? '';
+            if (oName.isEmpty) continue;
+            optCompanions.add(LocalMenuItemOptionsCompanion(
+              id: Value('${newItem.id}_opt_$i'),
+              menuItemId: Value(newItem.id),
+              groupName: Value(o['option_type']?.toString() ?? 'flavor'),
+              optionName: Value(oName),
+              additionalPrice: Value(double.tryParse(o['additional_price']?.toString() ?? '0') ?? 0.0),
+            ));
+          }
+          if (optCompanions.isNotEmpty) {
+            await db.catalogDao.upsertMenuItemOptions(optCompanions);
+          }
+        }
       }
     } catch (_) {}
 

@@ -95,8 +95,16 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
     return (select(localMenuItemSizes)..where((t) => t.menuItemId.equals(menuItemId))).get();
   }
 
+  Future<List<LocalMenuItemSize>> getAllMenuItemSizes() {
+    return select(localMenuItemSizes).get();
+  }
+
   Future<List<LocalMenuItemOption>> getMenuItemOptions(String menuItemId) {
     return (select(localMenuItemOptions)..where((t) => t.menuItemId.equals(menuItemId))).get();
+  }
+
+  Future<List<LocalMenuItemOption>> getAllMenuItemOptions() {
+    return select(localMenuItemOptions).get();
   }
 
   Future<List<LocalDeal>> getAllDeals() {

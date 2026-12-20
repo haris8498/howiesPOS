@@ -10,9 +10,9 @@ class ApiConfig {
   static const String localBaseUrl = 'http://localhost:3000/api';
   static const String localSocketUrl = 'http://localhost:3000';
 
-  // Real Online Backend (Contabo VPS):
-  static const String onlineBaseUrl = 'http://213.199.57.65/api';
-  static const String onlineSocketUrl = 'http://213.199.57.65';
+  // Real Online Backend (Contabo VPS - HTTPS):
+  static const String onlineBaseUrl = 'https://213-199-57-65.sslip.io/api';
+  static const String onlineSocketUrl = 'https://213-199-57-65.sslip.io';
 
   /// The base URL for REST API endpoints.
   /// Connected to Real Online Backend (http://213.199.57.65/api)

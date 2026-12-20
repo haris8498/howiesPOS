@@ -1378,9 +1378,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
              itemCat == targetKey ||
              itemCat == targetId ||
              (cleanItem.isNotEmpty && cleanItem == cleanTargetName) ||
-             (cleanItem.isNotEmpty && cleanItem == cleanTargetKey) ||
-             (cleanTargetName.isNotEmpty && cleanItem.contains(cleanTargetName)) ||
-             (cleanItem.isNotEmpty && cleanTargetName.contains(cleanItem));
+             (cleanItem.isNotEmpty && cleanItem == cleanTargetKey);
       if (!matches) return false;
       return true;
     }).toList();

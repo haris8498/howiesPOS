@@ -38,8 +38,8 @@ class ApiConfig {
     // return localSocketUrl;
   }
 
-  /// Default network timeout duration (45s to accommodate large base64 menu image payloads)
-  static const Duration requestTimeout = Duration(seconds: 45);
+  /// Default network timeout duration (120s to accommodate initial full-catalog base64 download)
+  static const Duration requestTimeout = Duration(seconds: 120);
   static const Duration connectTimeout = Duration(seconds: 15);
 
   /// Helper to get target URL for different environments

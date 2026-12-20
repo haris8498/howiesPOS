@@ -3,19 +3,27 @@ import '../../core/network/api_client.dart';
 class MenuApiService {
   final ApiClient _apiClient;
 
+  static Future<List<Map<String, dynamic>>>? _inFlightCategories;
+  static Future<List<Map<String, dynamic>>>? _inFlightItems;
+
   MenuApiService({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
 
   // ----------------------------------------------------
   // CATEGORIES
   // ----------------------------------------------------
 
-  /// GET /api/menu/categories
-  Future<List<Map<String, dynamic>>> listCategories() async {
-    final response = await _apiClient.get('menu/categories');
-    if (response is Map<String, dynamic> && response['data'] is List) {
-      return (response['data'] as List).cast<Map<String, dynamic>>();
-    }
-    return [];
+  /// GET /api/menu/categories (deduplicated across concurrent callers)
+  Future<List<Map<String, dynamic>>> listCategories() {
+    if (_inFlightCategories != null) return _inFlightCategories!;
+    final future = () async {
+      final response = await _apiClient.get('menu/categories');
+      if (response is Map<String, dynamic> && response['data'] is List) {
+        return (response['data'] as List).cast<Map<String, dynamic>>();
+      }
+      return <Map<String, dynamic>>[];
+    }();
+    _inFlightCategories = future.whenComplete(() => _inFlightCategories = null);
+    return _inFlightCategories!;
   }
 
   /// POST /api/menu/categories
@@ -62,11 +70,23 @@ class MenuApiService {
     if (isVeg != null) params['is_veg'] = isVeg;
     if (isSpicy != null) params['is_spicy'] = isSpicy;
 
-    final response = await _apiClient.get('menu/items', queryParameters: params);
-    if (response is Map<String, dynamic> && response['data'] is List) {
-      return (response['data'] as List).cast<Map<String, dynamic>>();
+    if (params.isEmpty && _inFlightItems != null) {
+      return _inFlightItems!;
     }
-    return [];
+
+    final future = () async {
+      final response = await _apiClient.get('menu/items', queryParameters: params);
+      if (response is Map<String, dynamic> && response['data'] is List) {
+        return (response['data'] as List).cast<Map<String, dynamic>>();
+      }
+      return <Map<String, dynamic>>[];
+    }();
+
+    if (params.isEmpty) {
+      _inFlightItems = future.whenComplete(() => _inFlightItems = null);
+      return _inFlightItems!;
+    }
+    return future;
   }
 
   /// GET /api/menu/items/:id

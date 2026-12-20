@@ -55,8 +55,10 @@ class _PrinterSettingsDialogState extends State<PrinterSettingsDialog> {
             _selectedPosPrinter = savedPos;
           } else if (cleanPrinters.contains('POS Receipt Printer')) {
             _selectedPosPrinter = 'POS Receipt Printer';
-          } else if (savedPos == null && cleanPrinters.isNotEmpty) {
-            _selectedPosPrinter = cleanPrinters.first;
+          } else if (!ReceiptPrinterService.isPrinterConfigured(savedPos) && cleanPrinters.isNotEmpty) {
+            _selectedPosPrinter = spoolerPrinters.isNotEmpty
+                ? spoolerPrinters.first
+                : (cleanPrinters.contains('port:USB001') ? 'port:USB001' : cleanPrinters.first);
           } else {
             _selectedPosPrinter = 'None';
           }
@@ -87,7 +89,7 @@ class _PrinterSettingsDialogState extends State<PrinterSettingsDialog> {
     await ReceiptPrinterService.savePrinterSettings(
       printerName: posToSave,
       kitchenPrinterName: kitchenToSave,
-      kitchenSameAsCustomer: false,
+      kitchenSameAsCustomer: true,
     );
 
     if (mounted) {
@@ -126,7 +128,7 @@ class _PrinterSettingsDialogState extends State<PrinterSettingsDialog> {
       await ReceiptPrinterService.savePrinterSettings(
         printerName: _selectedPosPrinter,
         kitchenPrinterName: _selectedKitchenPrinter ?? 'None',
-        kitchenSameAsCustomer: false,
+        kitchenSameAsCustomer: true,
       );
 
       final testReceipt = ReceiptData(
@@ -194,7 +196,7 @@ class _PrinterSettingsDialogState extends State<PrinterSettingsDialog> {
       await ReceiptPrinterService.savePrinterSettings(
         printerName: _selectedPosPrinter ?? 'None',
         kitchenPrinterName: _selectedKitchenPrinter,
-        kitchenSameAsCustomer: false,
+        kitchenSameAsCustomer: true,
       );
 
       final testKot = ReceiptData(
@@ -510,9 +512,8 @@ class _PrinterSettingsDialogState extends State<PrinterSettingsDialog> {
     required String? selectedValue,
     required ValueChanged<String?> onChanged,
   }) {
-    // Collect dropdown items: 'None' first, then strictly real detected printers
-    final cleanPrinters = _printerOptions.where((p) => !p.toLowerCase().startsWith('port:')).toList();
-    final List<String> allItems = ['None', ...cleanPrinters];
+    // Collect dropdown items: 'None' first, then detected spooler printers and USB/COM/LPT ports
+    final List<String> allItems = ['None', ..._printerOptions];
     final effectiveValue = (selectedValue != null && allItems.contains(selectedValue))
         ? selectedValue
         : 'None';

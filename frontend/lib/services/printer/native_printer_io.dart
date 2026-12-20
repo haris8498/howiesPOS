@@ -158,31 +158,13 @@ if (\$res) { "OK" } else { "FAIL" }
   static Future<List<String>> getInstalledWindowsPrinters() async {
     if (!Platform.isWindows) return [];
     try {
-      const script = r'''
-$seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase);
-try {
-  $wmiPrinters = Get-Printer -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name;
-  foreach ($p in $wmiPrinters) {
-    if ([string]::IsNullOrWhiteSpace($p)) { continue; }
-    $lower = $p.ToLower();
-    if ($lower -match 'pdf|onenote|fax|xps|root print queue') { continue; }
-    if ($seen.Add($p.Trim())) { Write-Output $p.Trim(); }
-  }
-} catch {}
-try {
-  Add-Type -AssemblyName System.Drawing;
-  foreach ($p in [System.Drawing.Printing.PrinterSettings]::InstalledPrinters) {
-    if ([string]::IsNullOrWhiteSpace($p)) { continue; }
-    $lower = $p.ToLower();
-    if ($lower -match 'pdf|onenote|fax|xps|root print queue') { continue; }
-    if ($seen.Add($p.Trim())) { Write-Output $p.Trim(); }
-  }
-} catch {}
-''';
+      const script =
+          r"$seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase); "
+          r"try { Get-Printer -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name | ForEach-Object { if (-not [string]::IsNullOrWhiteSpace($_) -and $_.ToLower() -notmatch 'pdf|onenote|fax|xps|root print queue' -and $seen.Add($_.Trim())) { Write-Output $_.Trim() } } } catch {}; "
+          r"try { Add-Type -AssemblyName System.Drawing; [System.Drawing.Printing.PrinterSettings]::InstalledPrinters | ForEach-Object { if (-not [string]::IsNullOrWhiteSpace($_) -and $_.ToLower() -notmatch 'pdf|onenote|fax|xps|root print queue' -and $seen.Add($_.Trim())) { Write-Output $_.Trim() } } } catch {}";
       final result = await Process.run(
         'powershell',
         ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
-        runInShell: true,
       );
       if (result.exitCode == 0) {
         final lines = (result.stdout as String)

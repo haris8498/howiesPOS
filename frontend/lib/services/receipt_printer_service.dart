@@ -1722,12 +1722,10 @@ class ReceiptPrinterService {
           return success;
         }
 
-        // Case 2: Strict separation — Kitchen KOT prints ONLY to Kitchen Printer when configured
-        // (falls back to POS Printer only if no separate Kitchen Printer is assigned or kitchenSameAsCustomer is true)
+        // Case 2: Print Kitchen KOT to BOTH Kitchen Printer and POS Printer when configured
         final List<Future<_JobPrintResult>> printJobs = [];
         bool printingKitchen = false;
         bool printingPos = false;
-        final sameAsCustomer = await isKitchenSameAsCustomer();
 
         if (kitchenPrinter != null) {
           printingKitchen = true;
@@ -1750,7 +1748,7 @@ class ReceiptPrinterService {
           );
         }
 
-        if (posPrinter != null && (kitchenPrinter == null || sameAsCustomer)) {
+        if (posPrinter != null) {
           printingPos = true;
           final prebuiltPosBytes = hasCancelled
               ? ((await generateRasterEscPosBytes(receipt, posWidth, autoCut: posCut, openCashDrawer: false, isKitchenPrinter: false)) ??

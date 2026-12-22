@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../config/feature_flags.dart';
 import '../core/sync/sync_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,6 +121,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final PermissionChecker _permissionChecker;
   final OfflineAuthService _offlineAuthService;
   Future<bool>? _inFlightSilentUpgrade;
+  String? _sessionUsername;
+  String? _sessionPassword;
   final Ref? _ref;
   PermissionChecker get permissionChecker => _permissionChecker;
   OfflineAuthService get offlineAuthService => _offlineAuthService;
@@ -401,12 +404,52 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (!mounted) return false;
     state = state.copyWith(isLoading: true, clearError: true);
 
-    // 1. Try real NestJS backend REST login
+    // 0. Offline-First Login: if cached credentials match locally, log in immediately (0ms)
+    // and silently upgrade to a fresh online JWT in the background when reachable.
     try {
-      final loginData = await _authApiService.login(
-        username: trimmedUsername,
-        password: trimmedPassword,
-      );
+      final offlineCheck = await _offlineAuthService.authenticateOffline(trimmedUsername, trimmedPassword);
+      if (offlineCheck.isSuccess) {
+        _sessionUsername = trimmedUsername;
+        _sessionPassword = trimmedPassword;
+        final ok = await _loginFallback(trimmedUsername, trimmedPassword);
+        if (ok) {
+          unawaited(
+            _authApiService
+                .login(username: trimmedUsername, password: trimmedPassword)
+                .timeout(const Duration(seconds: 10))
+                .then((loginData) async {
+              if (!mounted) return;
+              final user = loginData['user'] as Map<String, dynamic>? ?? {};
+              final roleStr = user['role']?.toString().toLowerCase() ?? '';
+              UserRole parsedRole = UserRole.cashier;
+              if (roleStr == 'owner' || roleStr == 'superadmin') {
+                parsedRole = UserRole.owner;
+              } else if (roleStr == 'manager' || roleStr == 'storemanager') {
+                parsedRole = UserRole.manager;
+              }
+              await _offlineAuthService.cacheOnlineLogin(
+                userId: user['id']?.toString() ?? '',
+                username: trimmedUsername,
+                role: parsedRole.name,
+                password: trimmedPassword,
+              );
+              await _ref?.read(roleRightsProvider.notifier).loadPermissions(force: true);
+              _ref?.read(syncBackgroundWorkerProvider).triggerPush();
+            }).catchError((_) {}),
+          );
+          return true;
+        }
+      }
+    } catch (_) {}
+
+    // 1. First-time / uncached user: try real NestJS backend REST login with 10s timeout
+    try {
+      final loginData = await _authApiService
+          .login(
+            username: trimmedUsername,
+            password: trimmedPassword,
+          )
+          .timeout(const Duration(seconds: 10));
       if (!mounted) return false;
 
       final user = loginData['user'] as Map<String, dynamic>? ?? {};
@@ -593,16 +636,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (userId.isEmpty) return false;
 
       final refreshToken = await TokenStorage.getRefreshToken(userId);
-      if (refreshToken == null || refreshToken.isEmpty) return false;
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        try {
+          final data = await _authApiService.refreshSession(refreshToken);
+          final newAccessToken = data['accessToken']?.toString() ?? '';
+          if (newAccessToken.isNotEmpty) {
+            RealtimeSocketService.instance.connect(explicitToken: newAccessToken);
+            _ref?.read(posProvider.notifier).refreshMenu(silent: true);
+            _ref?.read(roleRightsProvider.notifier).loadPermissions(force: true);
+            return true;
+          }
+        } on UnauthorizedException {
+          await TokenStorage.clearRefreshToken(userId);
+        } catch (_) {}
+      }
 
-      final data = await _authApiService.refreshSession(refreshToken);
-      final newAccessToken = data['accessToken']?.toString() ?? '';
-      if (newAccessToken.isEmpty) return false;
-
-      RealtimeSocketService.instance.connect(explicitToken: newAccessToken);
-      _ref?.read(posProvider.notifier).refreshMenu(silent: true);
-      _ref?.read(roleRightsProvider.notifier).loadPermissions(force: true);
-      return true;
+      // Fallback: if refresh token was missing/expired, silently re-authenticate
+      // using the active session's verified in-memory credentials.
+      if (_sessionUsername != null && _sessionPassword != null) {
+        final loginData = await _authApiService
+            .login(username: _sessionUsername!, password: _sessionPassword!)
+            .timeout(const Duration(seconds: 10));
+        final newToken = loginData['accessToken']?.toString() ?? '';
+        if (newToken.isNotEmpty) {
+          RealtimeSocketService.instance.connect(explicitToken: newToken);
+          _ref?.read(posProvider.notifier).refreshMenu(silent: true);
+          _ref?.read(roleRightsProvider.notifier).loadPermissions(force: true);
+          return true;
+        }
+      }
+      return false;
     } on UnauthorizedException {
       if (userId.isNotEmpty) {
         await TokenStorage.clearRefreshToken(userId);
@@ -614,6 +677,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    _sessionUsername = null;
+    _sessionPassword = null;
     try {
       await _authApiService.logout();
     } catch (_) {

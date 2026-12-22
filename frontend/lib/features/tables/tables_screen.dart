@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -4568,9 +4569,6 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
                                       orderItems: itemMaps,
                                     );
 
-                                    // 3. Reload tables from database
-                                    await notifier.loadTables();
-
                                     _orderGuardNotifier.clearOrderOpen(_orderGuardId);
 
                                     if (context.mounted) {
@@ -4588,6 +4586,9 @@ class _TableOrderMenuDialogState extends State<_TableOrderMenuDialog> {
                                         ),
                                       );
                                     }
+
+                                    // 3. Refresh tables from backend in background so offline orders close popup immediately
+                                    unawaited(notifier.loadTables(silent: true));
                                     } finally {
                                       if (mounted) {
                                         setState(() => _isSubmittingOrder = false);
@@ -6093,7 +6094,6 @@ class _FullBillCalculatorDialogState extends State<_FullBillCalculatorDialog> {
                           activeOrderId: null,
                           orderItems: [],
                         );
-                        await notifier.loadTables();
 
                         if (context.mounted) {
                           Navigator.pop(context);
@@ -6113,6 +6113,9 @@ class _FullBillCalculatorDialogState extends State<_FullBillCalculatorDialog> {
                             widget.isDark,
                           );
                         }
+
+                        // Refresh tables from backend in background so receipt opens immediately
+                        unawaited(notifier.loadTables(silent: true));
                       },
                       icon: const Icon(Icons.send_rounded, size: 16),
                       label: const Text('Pay Now'),

@@ -4668,16 +4668,20 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           const SizedBox(height: 12),
           // Price Table
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+            child: Wrap(
+              spacing: 20,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceEvenly,
               children: prices.entries
                   .map(
                     (e) => Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(e.key, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary)),
                         const SizedBox(height: 2),
